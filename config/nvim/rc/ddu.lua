@@ -101,6 +101,9 @@ vim.keymap.set('n', ";g", function()
     })
     end, { desc = "ddu: live ripgrep in the working directory" })
 
+-- Also available as lese's visual-mode ";r" (see rc/lazy.toml's
+-- s:lese_rg_visual()), kept here under its own key since ";g"/";G" (word
+-- under cursor, below) aren't migrated yet.
 vim.keymap.set('x', ";g", function()
     local selected = vim.fn.getregion(
       vim.fn.getpos('v'),

@@ -33,8 +33,9 @@ on_source = "vim-fern"
 ##################################################
 
 [[plugins]] # the eventual successor of Shougo/ddu-ui-ff; only
-# ;h/;H/;r/;R/;b/;s/;T/;d are ported so far, the rest of rc/ddu.lua's
-# pickers stay on ddu until migrated too. Ships its own default pickers
+# ;h/;H/;r (incl. visual-mode ;r)/;R/;b/;s/;T/;d are ported so far, the
+# rest of rc/ddu.lua's pickers stay on ddu until migrated too. Ships its
+# own default pickers
 # (file, rg, help, history, buffer, ...) with no custom.lua needed;
 # rc/lese/custom.lua adds "register", "snippet", "keymap", "tab" and
 # "diagnostic", which lese has no source for (and excludes its own
@@ -67,6 +68,14 @@ hook_add = '''
   nnoremap ;h <Cmd>Lese history<CR>
   nnoremap ;H <Cmd>Lese help<CR>
   nnoremap ;r <Cmd>Lese rg<CR>
+  " ddu's old visual-mode ";g" (live ripgrep seeded with the selection, see
+  " rc/ddu.lua): the selected text becomes the rg picker's initial query
+  " via ":Lese -input={query} rg" (lua/lese/command.lua's M.lese), escaped
+  " for its own cmdline arg parser (lua/lese/core/args.lua: backslash
+  " escapes any char, unescaped quotes start/end a quoted run) rather than
+  " ddu's "escape(text, ' ')", since lese reads the query from a real Ex
+  " command line, not an RPC-passed string.
+  xnoremap ;r <Cmd>call <SID>lese_rg_visual()<CR>
   nnoremap ;R <Cmd>Lese register<CR>
   nnoremap ;b <Cmd>Lese buffer<CR>
   " ;T: switch to another tab page, via rc/lese/custom.lua's "tab"
@@ -97,6 +106,13 @@ hook_add = '''
   nnoremap <F1> <Cmd>Lese keymap n<CR>
   inoremap <F1> <Cmd>Lese keymap i<CR>
   xnoremap <F1> <Cmd>Lese keymap x<CR>
+
+  function s:lese_rg_visual() abort
+    let selected = getregion(getpos('v'), getpos('.'), #{ type: mode() })
+    let text = join(selected, ' ')
+    let escaped = escape(text, " \\\"'")
+    execute 'Lese -input=' .. escaped .. ' rg'
+  endfunction
 '''
 hook_source = '''
   " lese's own floating windows never take focus, so it actually reads its
@@ -126,6 +142,14 @@ hook_source = '''
     autocmd! *
     autocmd User LesePickerEnter:* call s:lese_picker_enter()
     autocmd User LesePickerLeave:* call s:lese_picker_leave()
+  augroup END
+
+  " Center the matched line (rg, diagnostic, ...) in the preview window,
+  " like zz; LesePreviewRendered runs in that window after the cursor is
+  " already placed on item.line (lua/lese/ui/picker.lua's render_preview()).
+  augroup lese-preview-center
+    autocmd! *
+    autocmd User LesePreviewRendered:* normal! zz
   augroup END
 '''
 
