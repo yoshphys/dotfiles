@@ -32,15 +32,15 @@ on_source = "vim-fern"
 # fuzzy finder ###################################
 ##################################################
 
-[[plugins]] # the eventual successor of Shougo/ddu-ui-ff; only
-# ;h/;H/;r (incl. visual-mode ;r)/;R/;b/;s/;T/;d are ported so far, the
-# rest of rc/ddu.lua's pickers stay on ddu until migrated too. Ships its
-# own default pickers
-# (file, rg, help, history, buffer, ...) with no custom.lua needed;
-# rc/lese/custom.lua adds "register", "snippet", "keymap", "tab" and
-# "diagnostic", which lese has no source for (and excludes its own
-# floating-window buffers from "buffer", see exclude_ephemeral_buffers
-# there).
+[[plugins]] # the full-screen fuzzy finder (replaces ddu.vim/ddu-ui-ff,
+# now removed entirely, along with its line-filter (;/, ;*), unanchored
+# live-grep (;g, ;G), sonictemplate (;t) and git status/log/stash
+# ([Space]gs/gl/gS) pickers, none of which were ported -- not worth it).
+# Ships its own default pickers (file, rg, help, history, buffer, ...)
+# with no custom.lua needed; rc/lese/custom.lua adds "register",
+# "snippet", "keymap", "tab" and "diagnostic", which lese has no source
+# for (and excludes its own floating-window buffers from "buffer", see
+# exclude_ephemeral_buffers there).
 repo = "lambdalisue/vim-lese"
 on_cmd = "Lese*"
 # Forces goda-cmp.vim to load (if it hasn't already via its own on_event)
@@ -61,20 +61,18 @@ hook_add = '''
   " here on first use), so setting this now is safe either way.
   let g:lese_custom_path = $VIM_CONFIG_PATH .. "/rc/lese/custom.lua"
 
-  " ;h/;H used to be ddu's command_history/help pickers (see rc/ddu.lua,
-  " commented out there to avoid the key clash); ;r takes over from ddu's
-  " register picker's key, so the register picker itself moved to ;R; ;b
-  " takes over ddu's buffer picker's key outright (same picker, 1:1).
+  " ;r takes over from ddu.vim's old register-picker key, so the register
+  " picker itself moved to ;R.
   nnoremap ;h <Cmd>Lese history<CR>
   nnoremap ;H <Cmd>Lese help<CR>
   nnoremap ;r <Cmd>Lese rg<CR>
-  " ddu's old visual-mode ";g" (live ripgrep seeded with the selection, see
-  " rc/ddu.lua): the selected text becomes the rg picker's initial query
-  " via ":Lese -input={query} rg" (lua/lese/command.lua's M.lese), escaped
+  " ddu.vim's old live-grep offered this on a visual-mode ";g": the
+  " selected text becomes the rg picker's initial query via
+  " ":Lese -input={query} rg" (lua/lese/command.lua's M.lese), escaped
   " for its own cmdline arg parser (lua/lese/core/args.lua: backslash
   " escapes any char, unescaped quotes start/end a quoted run) rather than
-  " ddu's "escape(text, ' ')", since lese reads the query from a real Ex
-  " command line, not an RPC-passed string.
+  " ddu.vim's "escape(text, ' ')", since lese reads the query from a real
+  " Ex command line, not an RPC-passed string.
   xnoremap ;r <Cmd>call <SID>lese_rg_visual()<CR>
   nnoremap ;R <Cmd>Lese register<CR>
   nnoremap ;b <Cmd>Lese buffer<CR>
@@ -88,8 +86,10 @@ hook_add = '''
   " has no portable equivalent); a no-op on plain Vim.
   nnoremap ;d <Cmd>Lese diagnostic<CR>
   " Insert a vim-vsnip snippet for the current filetype without typing its
-  " prefix; ddu's own ";t" (sonictemplate, a different, whole-file-template
-  " concept) is untouched.
+  " prefix. ddu.vim's own ";t" (vim-sonictemplate, a different, whole-
+  " file-template concept) had no lese equivalent and was dropped along
+  " with ddu.vim itself; template/{filetype}/{snip,base}-* stay on disk,
+  " their content already ported to snippets/vsnip/*.json.
   " The bufnr is passed explicitly as an arg, the same convention
   " builtin.source.line uses, rather than relying on collect() reading "%"
   " itself.

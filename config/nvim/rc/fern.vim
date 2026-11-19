@@ -1,6 +1,6 @@
-" hooks_file for lambdalisue/vim-fern, a file explorer; the eventual
-" successor of ddu.vim's filer use case (Shougo/ddu-source-file(_rec) +
-" Shougo/ddu-ui-filer, see rc/ddu-ui-filer.lua). Sibling plugins registered
+" hooks_file for lambdalisue/vim-fern, a file explorer; the successor of
+" ddu.vim's filer use case (Shougo/ddu-source-file(_rec) + Shougo/ddu-ui-
+" filer, both removed along with ddu.vim itself). Sibling plugins registered
 " via on_source in rc/lazy.toml: vim-fern-hijack (netrw replacement, loaded
 " eagerly instead, see its own entry), vim-nerdfont + vim-fern-renderer-
 " nerdfont (icons), vim-fern-git-status + vim-fern-mapping-git (git status

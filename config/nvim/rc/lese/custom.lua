@@ -1,9 +1,9 @@
 -- lese's custom.lua: this repo's copy of lese's own bundled
 -- assets/default_custom.lua (every picker it defines, verbatim) plus one
 -- addition of our own, the "register" picker below -- lese ships no
--- register source, unlike the old ddu-source-register (see rc/ddu.lua's
--- commented-out ";r" mapping; this picker is what rc/lese.vim's ";R"
--- binds instead, since ";r" itself is now lese's "rg" picker).
+-- register source, unlike ddu.vim's old ddu-source-register (now removed;
+-- this picker is what rc/lazy.toml's ";R" binds instead, since ";r"
+-- itself is now lese's "rg" picker).
 --
 -- Install https://github.com/BurntSushi/ripgrep to use 'builtin.curator.rg'
 -- Install https://www.nerdfonts.com/ to use 'builtin.renderer.nerdfont'
@@ -508,9 +508,10 @@ end
 
 -- custom.source.shellhistory: the commands of shell_history_paths above.
 -- rc/goda-term.vim's goda-term-shell ftplugin block maps <C-r> to this
--- picker (buffer-local, insert and normal mode): the eventual
--- replacement of ddt.vim's old <C-h> shell-history search (goda-fi.vim,
--- ddu.vim's own successor, is still not adopted).
+-- picker (buffer-local, insert and normal mode): the replacement of
+-- ddt.vim's old <C-h> shell-history search (goda-fi.vim, Shougo's own
+-- prospective ddu.vim successor, is still not adopted here, lese is used
+-- instead).
 local function shellhistory_source()
   return define.source({
     name = "custom.source.shellhistory",
