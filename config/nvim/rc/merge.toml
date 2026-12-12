@@ -44,3 +44,14 @@ lua_source = """
   }
   -- vim.g["denops#debug"] = 1
 """
+
+##################################################
+# Kanaemi (IME) ##################################
+##################################################
+
+[[plugins]]
+repo = "kanaemi-app/kanaemi-mode"
+hook_add = """
+  let g:kanaemi_mode_port = 50123
+  autocmd InsertLeave * silent! call kanaemi_mode#set_mode('abc')
+"""
