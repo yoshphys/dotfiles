@@ -14,6 +14,9 @@ with pkgs; [
   edit-in-app # write into any macOS text field with Ghostty + nvim
   editprompt # write prompts for CLI agents in $EDITOR
 
+  # mail/message ###################################
+  himalaya # mail cli
+
   # system #########################################
   gdu # disk capacity analyzer
   bottom # richer top

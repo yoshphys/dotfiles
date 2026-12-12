@@ -62,3 +62,14 @@ on_source = "goda-cmp.vim"
 # plugin too, not just a Go import in main.go.
 repo = "delphinus/goda-cmp-ext-luasrc.vim"
 on_source = "goda-cmp.vim"
+
+[[plugins]] # himalaya CLI frontend, author's own (local.Load picks up
+# ~/ghq/github.com/yoshphys/goda-himalaya.vim, never fetched from GitHub).
+# Unlike goda-term/goda-cmp, main.go lives in the plugin repo itself, so
+# there is no separate rc/goda-himalaya/main.go to wrap it. hooks_file is where
+# the plugin's own keymapless functions get bound to actual keys (same
+# split as rc/fern.vim for vim-fern). Eager for now; revisit lazy-loading
+# (e.g. on_cmd/on_func) once this settles down.
+repo = "yoshphys/goda-himalaya.vim"
+lazy = false
+hooks_file = "$VIM_CONFIG_PATH/rc/goda-himalaya.vim"

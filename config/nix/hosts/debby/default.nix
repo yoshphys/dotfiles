@@ -45,6 +45,7 @@ nix-darwin.lib.darwinSystem {
 
         home.packages = (import ./packages.nix { inherit pkgs; }) ++ [
           # inputs.neovim-overlay.packages.${system}.default # Comment out this line if neovim-overlay does NOT get problems.
+          inputs.himalaya-tui.packages.${system}.default
         ];
       };
     }

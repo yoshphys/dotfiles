@@ -20,6 +20,7 @@
     #   flake = false;
     # };
     nix-monitored.url = "github:ners/nix-monitored";
+    himalaya-tui.url = "github:pimalaya/himalaya-tui"; # keeps its own pinned nixpkgs; `follows` broke onig_sys's pkg-config lookup
     flake-parts.url = "github:hercules-ci/flake-parts";
     neovim-overlay.url = "github:nix-community/neovim-nightly-overlay";
     fenix = { # for rust

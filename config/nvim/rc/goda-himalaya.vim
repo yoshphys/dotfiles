@@ -1,0 +1,414 @@
+" hooks_file for yoshphys/goda-himalaya.vim, a himalaya CLI frontend built
+" on goda.vim (local.Load picks up ~/ghq/github.com/yoshphys/goda-
+" himalaya.vim, never fetched from GitHub). The plugin itself defines no
+" keymaps, only functions (goda_himalaya#...()); this file is where they get
+" bound, the same split rc/fern.vim uses for vim-fern's own actions.
+" (gz/gZ used to go through lese -- see rc/lese/custom.lua's git history
+" -- replaced by the plugin's own finder, goda_himalaya#finder#open(), which
+" renders results the same way the rest of this plugin does and reaches
+" into the full-text index from a single live search instead of two.
+" Unlike this file's other bindings, the finder's own in-prompt keys
+" (goda_himalaya#finder#move_next() and friends, see autoload/himalaya/
+" finder.vim's own file header in the plugin) are cnoremap'd rather than
+" nnoremap'd, and scoped to the User GodaHimalaya:FinderEnter/Leave events
+" fired around the prompt -- see the himalaya-finder-reclaim-mappings
+" augroup below, the same pattern rc/lazy.toml's own
+" lese-reclaim-mappings uses for lese.)
+
+" hook_add {{{
+" :Himalaya: the plugin's own entry point -- opens whichever mailbox
+" goda_himalaya#config()'s own default_mailbox names (see the
+" goda_himalaya#config() call below), the same list view you would get by
+" picking it from the switcher yourself.
+command! Himalaya call goda_himalaya#open_default()
+
+" This plugin's own "pick one line, see it close" buffers (the switcher,
+" the move-target picker, and the action menu -- not the search window,
+" a horizontal split rather than a side float, see s:search_envelope())
+" all open into the exact same shared window, taking turns occupying
+" it one at a time (opening a second kind while one is already open
+" replaces it; pressing whatever key opens the one already showing
+" again just closes it) -- that singleton/toggle POLICY is
+" goda_himalaya#popup#open()'s own job now (autoload/himalaya/popup.vim
+" in goda-himalaya.vim; see its own doc comment), not this file's.
+" This file's only remaining job for it is HOW that window actually
+" gets created: floating on Neovim (anchored to whatever window was
+" current when invoked, spanning its own full screen height regardless
+" of that window's own -- see below -- same as [Space]f does for fern,
+" see FernFloat() in rc/fern.vim, the model this follows) or a plain
+" vertical split otherwise (for the same reason rc/vimrc still exists
+" as a vim/neovim-common entry point: this file loads under either,
+" even though nothing else in this plugin cares, so this is the one
+" place that does).
+function! s:open_himalaya_popup(kind, Render) abort
+  call goda_himalaya#popup#open(a:kind, function('s:create_popup_window'), a:Render)
+endfunction
+
+" goda_himalaya#popup#open()'s own {OpenWindow}: creates (and enters) a
+" fresh window for its shared singleton slot, anchored to {anchor} (the
+" window that was current just before this call).
+function! s:create_popup_window(anchor) abort
+  if has('nvim')
+    let buf = nvim_create_buf(v:false, v:true)
+    " wipe, not nvim_create_buf()'s own default (hide) for a scratch
+    " buffer: {Render}(anchor) (goda_himalaya#popup#open()'s own,
+    " called right after this) always replaces this with a named
+    " buffer via :edit/:buffer (see e.g. goda_himalaya#switcher#render()),
+    " and this one, no longer shown anywhere from that point on, would
+    " otherwise simply stay loaded-but-hidden forever, leaking one more
+    " of these every time this popup opens.
+    call nvim_buf_set_option(buf, 'bufhidden', 'wipe')
+    " relative: 'editor', not 'win': winheight(a:anchor) is only
+    " anchor's own height, which another split (e.g. a goda-himalaya-search
+    " window below it) can leave shorter than the screen -- sized that
+    " way, the float would stop short of the bottom of the screen
+    " instead of spanning it, which looks broken rather than like a
+    " deliberately short window. win_screenpos() still anchors it
+    " horizontally to whichever window was current, the same as before;
+    " only the height stops being tied to that window's own.
+    let [screenrow, screencol] = win_screenpos(a:anchor)
+    " -2 beyond the strict "down to the cmdline" arithmetic: the
+    " rounded border itself adds a row top and bottom, outside
+    " {height} -- better a row short of the very bottom than however
+    " nvim_open_win() reacts to a height that overflows the screen.
+    let available = &lines - &cmdheight - screenrow + 1 - 2
+    call nvim_open_win(buf, v:true, #{
+          \   relative: 'editor',
+          \   anchor: 'NE',
+          \   row: screenrow - 1,
+          \   col: screencol - 1 + winwidth(a:anchor),
+          \   width: max([10, min([40, winwidth(a:anchor) - 10])]),
+          \   height: max([5, available]),
+          \   border: 'rounded',
+          \   style: 'minimal',
+          \ })
+  else
+    vertical topleft 30 new
+    setlocal winfixwidth
+  endif
+endfunction
+
+" The mailbox switcher is a *buffer-local* "gs" in list views
+" (goda-himalaya-envelope/goda-himalaya-mailbox) and the read buffer
+" (goda-himalaya-read), not a global key (see
+" s:init_envelope()/s:init_mailbox()/s:init_read() below) -- there being no
+" point reaching for a mailbox switcher from outside himalaya in the first
+" place. Lists goda_himalaya#accounts_registry()' and
+" goda_himalaya#custom_mailbox_registry()' own names together and starts
+" the cursor on whichever default_mailbox names.
+function! s:open_switcher() abort
+  call s:open_himalaya_popup('switcher', {anchor -> goda_himalaya#switcher#render(anchor)})
+endfunction
+" }}}
+
+" hook_source {{{
+" goda_himalaya#switcher#expand()/jump_to_child() let an account entry's own
+" default_action act like opening a directory: expand it (show its own
+" real mailboxes) and move the cursor onto one of them, without opening
+" or closing anything yet -- selecting that child (another <CR>) is
+" what actually opens it. Used below for every account entry; without
+" it, selecting one would still just expand it (see autoload/himalaya/
+" switcher.vim's own file header in goda-himalaya.vim), only without
+" also landing the cursor on Inbox right away.
+function! s:expand_and_move(mailbox) abort
+  let mailbox = a:mailbox
+  return {-> [goda_himalaya#switcher#expand(), goda_himalaya#switcher#jump_to_child(mailbox)]}
+endfunction
+
+" goda_himalaya#config()'s own "accounts", "custom_mailbox" and
+" "default_mailbox" (see autoload/himalaya.vim's own doc comment for
+" all three). "accounts" registers real himalaya accounts (by their own
+" name, as goda_himalaya#accounts() itself names them) so the switcher can
+" list and expand them into their own real mailboxes; "custom_mailbox"
+" is goda_himalaya#mailbox#open()'s config, a named view merging one or more
+" (account, mailbox, query) sources -- {mailbox} is always written out
+" explicitly below (never left to resolve to "that account's own
+" inbox" on its own). {query}, himalaya's own query language verbatim,
+" no pattern/regex of this plugin's own (see goda-himalaya.vim's
+" autoload/himalaya/mailbox.vim file header). "default_mailbox" is what
+" the switcher starts the cursor on, and :Himalaya opens directly:
+" ['osaka-ne', 'Inbox'] (2 elements) names an account's own real
+" mailbox directly, expanding "osaka-ne" in the switcher. ['unified']
+" (1 element) instead opens custom_mailbox's own "unified" entry's
+" merged view.
+"
+" "accounts"/"custom_mailbox" are each a plain Vim List (not a
+" Dictionary keyed by name -- a Dictionary's own key order is NOT
+" insertion order in Vim, confirmed empirically, so it could never
+" reliably reflect the order written below), each entry its own
+" {name: ...} plus display_name/etc. -- see goda-himalaya.vim's
+" goda_himalaya#account_spec()/goda_himalaya#custom_mailbox_spec() for looking
+" one up by {name} afterward. The switcher shows custom_mailbox
+" entries first, then accounts, each group in exactly this List's own
+" order.
+call goda_himalaya#config(#{
+      \ default_mailbox: ['unified'],
+      \ max_concurrent_requests: 4,
+      \ accounts: [
+      \   #{name: 'osaka-ne', display_name: "🎓.osaka", default_action: s:expand_and_move('Inbox')},
+      \   #{name: 'gmail-private', display_name: "\ue7f0.private", default_action: s:expand_and_move('Inbox')},
+      \   #{name: 'gmail-work', display_name: "\ue7f0.work", default_action: s:expand_and_move('Inbox')},
+      \   #{name: 'gmail-phys', display_name: "\ue7f0.phys", default_action: s:expand_and_move('Inbox')},
+      \   #{name: 'yahoo_japan', display_name: "\uf19e.jp", default_action: s:expand_and_move('Inbox')},
+      \ ],
+      \ custom_mailbox: [
+      \   #{name: 'new', display_name: '🆕 New', sources: [
+      \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'not flag seen'},
+      \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'not flag seen'},
+      \     #{account: 'gmail-work', mailbox: 'Inbox', query: 'not flag seen'},
+      \     #{account: 'gmail-phys', mailbox: 'Inbox', query: 'not flag seen'},
+      \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'not flag seen'},
+      \   ]},
+      \   #{name: 'unified', display_name: 'All', sources: [
+      \     #{account: 'osaka-ne', mailbox: 'Inbox'},
+      \     #{account: 'gmail-private', mailbox: 'Inbox'},
+      \     #{account: 'gmail-work', mailbox: 'Inbox'},
+      \     #{account: 'gmail-phys', mailbox: 'Inbox'},
+      \     #{account: 'yahoo_japan', mailbox: 'INBOX'},
+      \   ]},
+      \   #{name: 'flagged', display_name: '🏳️‍🌈 Flagged', sources: [
+      \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'flag flagged'},
+      \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'flag flagged'},
+      \     #{account: 'gmail-work', mailbox: 'Inbox', query: 'flag flagged'},
+      \     #{account: 'gmail-phys', mailbox: 'Inbox', query: 'flag flagged'},
+      \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'flag flagged'},
+      \   ]},
+      \ ],
+      \ })
+
+
+" The finder reads its query from Vim's own command line (input()), so
+" its own navigation keys are cnoremap's, scoped to the prompt via the
+" User GodaHimalaya:FinderEnter/Leave events it fires. A <Cmd> mapping, not
+" an <expr> one: the actions it calls (e.g. toggling local/global
+" search) change the list buffer's text, which an <expr> mapping isn't
+" allowed to do (E565) while being evaluated -- a <Cmd> mapping has no
+" such restriction.
+"
+" goda_cmp#enable_cmdline() (bound to normal-mode : and ? by
+" rc/goda-cmp.vim) separately registers a permanent, always-on
+" "CmdlineChanged *" autocmd that re-claims <C-n>/<C-p>/<C-g> on every
+" keystroke in *any* command line, this one included -- the exact same
+" conflict rc/lazy.toml's own lese-reclaim-mappings works around for
+" lese's picker (see that comment for the full story). Turn goda-cmp
+" off for the finder's prompt the same way, rather than fighting it
+" key-by-key.
+function! s:himalaya_finder_enter() abort
+  call goda_cmp#disable()
+  cnoremap <C-n>  <Cmd>call goda_himalaya#finder#move_next()<CR>
+  cnoremap <Down> <Cmd>call goda_himalaya#finder#move_next()<CR>
+  cnoremap <C-p>  <Cmd>call goda_himalaya#finder#move_prev()<CR>
+  cnoremap <Up>   <Cmd>call goda_himalaya#finder#move_prev()<CR>
+  cnoremap <C-d>  <Cmd>call goda_himalaya#finder#scroll_preview_down()<CR>
+  cnoremap <C-u>  <Cmd>call goda_himalaya#finder#scroll_preview_up()<CR>
+  cnoremap <C-g>  <Cmd>call goda_himalaya#finder#toggle_global()<CR>
+endfunction
+
+function! s:himalaya_finder_leave() abort
+  silent! cunmap <C-n>
+  silent! cunmap <Down>
+  silent! cunmap <C-p>
+  silent! cunmap <Up>
+  silent! cunmap <C-d>
+  silent! cunmap <C-u>
+  silent! cunmap <C-g>
+  call goda_cmp#enable()
+endfunction
+
+augroup himalaya-finder-reclaim-mappings
+  autocmd! *
+  autocmd User GodaHimalaya:FinderEnter call s:himalaya_finder_enter()
+  autocmd User GodaHimalaya:FinderLeave call s:himalaya_finder_leave()
+augroup END
+
+" Opens the search query-builder form (see autoload/himalaya/search.vim
+" in goda-himalaya.vim) in a split below this envelope-list window,
+" pushing results back into it.
+"
+" Opens the search form for THIS goda-himalaya-envelope buffer's own
+" account/mailbox: into a fresh split below it normally, or, if this
+" exact list buffer already has its own search window open, reusing
+" and refocusing that one instead of stacking a second (one search
+" window per list buffer, never shared with -- or stolen by -- opening
+" a search from a different one; see autoload/himalaya/search.vim's
+" own file header and b:himalaya_search_winid).
+function! s:search_envelope() abort
+  let target = win_getid()
+  let account = b:himalaya_account
+  let mailbox = b:himalaya_mailbox
+  let existing_winid = get(b:, 'himalaya_search_winid', 0)
+  if win_id2win(existing_winid) !=# 0
+    call win_gotoid(existing_winid)
+  else
+    botright 10 new
+  endif
+  call goda_himalaya#search#render(account, mailbox, target)
+endfunction
+
+" <C-d>/<C-u> in a goda-himalaya-envelope/goda-himalaya-mailbox buffer: scrolls
+" the preview pane (goda_himalaya#preview#scroll(), see "p" below) when one
+" is open for this list, same as finder's own <C-d>/<C-u>; otherwise
+" falls back to this window's own plain page down/up, so having no
+" preview open never takes away the list's own normal scrolling.
+function! s:scroll_or_preview(dir) abort
+  if goda_himalaya#preview#active()
+    call goda_himalaya#preview#scroll(a:dir)
+  else
+    execute 'normal! ' . (a:dir > 0 ? "\<C-d>" : "\<C-u>")
+  endif
+endfunction
+
+" ga opens an action menu (autoload/himalaya/action.vim): this file
+" only decides where the window goes (s:open_himalaya_popup(), same as
+" switcher/move); WHAT it lists is entirely
+" goda_himalaya#envelope#actions()'/goda_himalaya#mailbox#actions()'/
+" goda_himalaya#read#actions()'/goda_himalaya#draft#actions()' own job, same as
+" the switcher never asking this file which accounts to show.
+function! s:open_envelope_action_menu() abort
+  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#envelope#actions(), anchor)})
+endfunction
+
+function! s:open_mailbox_action_menu() abort
+  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#mailbox#actions(), anchor)})
+endfunction
+
+function! s:open_compose_action_menu() abort
+  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#draft#actions(), anchor)})
+endfunction
+
+function! s:open_read_action_menu() abort
+  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#read#actions(), anchor)})
+endfunction
+
+function! s:init_envelope() abort
+  nnoremap <buffer> <CR> <Cmd>call goda_himalaya#envelope#open_current()<CR>
+  nnoremap <buffer> gc   <Cmd>call goda_himalaya#draft#compose(b:himalaya_account)<CR>
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#envelope#reply_current()<CR>
+  nnoremap <buffer> gf   <Cmd>call goda_himalaya#envelope#forward_current()<CR>
+  nnoremap <buffer> >>   <Cmd>call goda_himalaya#envelope#stage_current()<CR>
+  nnoremap <buffer> <<   <Cmd>call goda_himalaya#envelope#unstage_current()<CR>
+  " :<C-u>...<CR>, not <Cmd>, for the visual-mode pair:
+  " stage_visual_range()/unstage_visual_range() read the '</'> marks
+  " Vim sets on actually LEAVING Visual mode -- a <Cmd> mapping runs
+  " without leaving it first (see :help :map-cmd), so those marks would
+  " still be stale (whatever they were before THIS selection) by the
+  " time it ran. <C-u> itself only clears the ':'<,'>' range Vim
+  " auto-inserts ahead of the colon, which would otherwise call the
+  " function once per line in the range instead of once, reading the
+  " marks itself.
+  xnoremap <buffer> >>   :<C-u>call goda_himalaya#envelope#stage_visual_range()<CR>
+  xnoremap <buffer> <<   :<C-u>call goda_himalaya#envelope#unstage_visual_range()<CR>
+  " Re-fetches whatever is newer than the cursor (just this page if the
+  " cursor is already on the first one): see goda_himalaya#envelope#reload().
+  nnoremap <buffer> gR   <Cmd>call goda_himalaya#envelope#reload()<CR>
+  nnoremap <buffer> gS   <Cmd>call goda_himalaya#envelope#open_finder()<CR>
+  nnoremap <buffer> g/   <Cmd>call <SID>search_envelope()<CR>
+  nnoremap <buffer> gs   <Cmd>call <SID>open_switcher()<CR>
+  nnoremap <buffer> ]u   <Cmd>call goda_himalaya#envelope#jump_unread(1)<CR>
+  nnoremap <buffer> [u   <Cmd>call goda_himalaya#envelope#jump_unread(-1)<CR>
+  nnoremap <buffer> ]r   <Cmd>call goda_himalaya#envelope#jump_read(1)<CR>
+  nnoremap <buffer> [r   <Cmd>call goda_himalaya#envelope#jump_read(-1)<CR>
+  " p: toggles a preview pane for the envelope under the cursor,
+  " updating live as it moves, WITHOUT marking anything seen (unlike
+  " <CR> above) -- see autoload/himalaya/preview.vim.
+  nnoremap <buffer> p    <Cmd>call goda_himalaya#preview#toggle()<CR>
+  nnoremap <buffer> <C-d> <Cmd>call <SID>scroll_or_preview(1)<CR>
+  nnoremap <buffer> <C-u> <Cmd>call <SID>scroll_or_preview(-1)<CR>
+  nnoremap <buffer> ga   <Cmd>call <SID>open_envelope_action_menu()<CR>
+  " ga's own visual-mode equivalent: stages the range first (most
+  " actions() entries prefer the staged set when non-empty), THEN
+  " opens the menu -- must stage before opening it, not after, since
+  " the anchor window by then is this popup's own, not the selection's.
+  xnoremap <buffer> ga   :<C-u>call goda_himalaya#envelope#stage_visual_range()<Bar>call <SID>open_envelope_action_menu()<CR>
+endfunction
+
+function! s:init_mailbox() abort
+  nnoremap <buffer> <CR> <Cmd>call goda_himalaya#mailbox#open_current()<CR>
+  nnoremap <buffer> gc   <Cmd>call goda_himalaya#draft#compose(get(goda_himalaya#mailbox#current(), 'account', ''))<CR>
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#mailbox#reply_current()<CR>
+  nnoremap <buffer> gf   <Cmd>call goda_himalaya#mailbox#forward_current()<CR>
+  " See s:init_envelope()'s own >>/<< comment for why the visual-mode
+  " pair uses :<C-u>...<CR> rather than <Cmd>.
+  nnoremap <buffer> >>   <Cmd>call goda_himalaya#mailbox#stage_current()<CR>
+  nnoremap <buffer> <<   <Cmd>call goda_himalaya#mailbox#unstage_current()<CR>
+  xnoremap <buffer> >>   :<C-u>call goda_himalaya#mailbox#stage_visual_range()<CR>
+  xnoremap <buffer> <<   :<C-u>call goda_himalaya#mailbox#unstage_visual_range()<CR>
+  " Unlike gR elsewhere, this also re-fetches what is already loaded
+  " (goda_himalaya#mailbox#reload() always bypasses the cache): a mailbox
+  " view has no one obvious "just this page" to limit a refresh to,
+  " since it may already be several pages deep per source (see
+  " autoload/himalaya/mailbox.vim's own load-more).
+  nnoremap <buffer> gR   <Cmd>call goda_himalaya#mailbox#reload()<CR>
+  nnoremap <buffer> gS   <Cmd>call goda_himalaya#mailbox#open_finder()<CR>
+  nnoremap <buffer> gs   <Cmd>call <SID>open_switcher()<CR>
+  nnoremap <buffer> ]u   <Cmd>call goda_himalaya#mailbox#jump_unread(1)<CR>
+  nnoremap <buffer> [u   <Cmd>call goda_himalaya#mailbox#jump_unread(-1)<CR>
+  nnoremap <buffer> ]r   <Cmd>call goda_himalaya#mailbox#jump_read(1)<CR>
+  nnoremap <buffer> [r   <Cmd>call goda_himalaya#mailbox#jump_read(-1)<CR>
+  " See s:init_envelope()'s own "p"/<C-d>/<C-u> comment.
+  nnoremap <buffer> p    <Cmd>call goda_himalaya#preview#toggle()<CR>
+  nnoremap <buffer> <C-d> <Cmd>call <SID>scroll_or_preview(1)<CR>
+  nnoremap <buffer> <C-u> <Cmd>call <SID>scroll_or_preview(-1)<CR>
+  nnoremap <buffer> ga   <Cmd>call <SID>open_mailbox_action_menu()<CR>
+  " See s:init_envelope()'s own ga comment.
+  xnoremap <buffer> ga   :<C-u>call goda_himalaya#mailbox#stage_visual_range()<Bar>call <SID>open_mailbox_action_menu()<CR>
+endfunction
+
+function! s:init_read() abort
+  " goda_himalaya#read#close(), not a bare :bwipeout: it also restores the
+  " cursor in the list view this was opened from, onto whichever
+  " message next()/prev() (]]/[[ below) last stepped to -- :bwipeout
+  " alone would leave the list showing wherever the cursor happened to
+  " be before reading started at all.
+  nnoremap <buffer> q  <Cmd>call goda_himalaya#read#close()<CR>
+  nnoremap <buffer> gb <Cmd>call goda_himalaya#read#open_in_browser()<CR>
+  nnoremap <buffer> gr <Cmd>call goda_himalaya#read#reply()<CR>
+  nnoremap <buffer> gf <Cmd>call goda_himalaya#read#forward()<CR>
+  " Explicit set/clear -- see goda_himalaya#read#flag()'s own doc
+  " comment for why this can never be a toggle here (unlike envelope/
+  " mailbox's own "Toggle seen", which lives in the action menu only,
+  " with no direct key of its own). No "mark seen": opening this
+  " buffer already does that.
+  nnoremap <buffer> gx <Cmd>call goda_himalaya#read#flag(v:false, 'seen')<CR>
+  " Stages/unstages this message in its own origin list (see
+  " goda_himalaya#read#stage()'s own doc comment); always acts on this one
+  " message directly, there being no staged-set-vs-cursor distinction
+  " the way envelope/mailbox's own >>/<< have.
+  nnoremap <buffer> >> <Cmd>call goda_himalaya#read#stage()<CR>
+  nnoremap <buffer> << <Cmd>call goda_himalaya#read#unstage()<CR>
+  nnoremap <buffer> ]] <Cmd>call goda_himalaya#read#next()<CR>
+  nnoremap <buffer> [[ <Cmd>call goda_himalaya#read#prev()<CR>
+  nnoremap <buffer> gs <Cmd>call <SID>open_switcher()<CR>
+  nnoremap <buffer> ga <Cmd>call <SID>open_read_action_menu()<CR>
+endfunction
+
+function! s:init_compose() abort
+  nnoremap <buffer> ga <Cmd>call <SID>open_compose_action_menu()<CR>
+endfunction
+
+function! s:init_search() abort
+  nnoremap <buffer> <CR> <Cmd>call goda_himalaya#search#submit()<CR>
+  " !: its bufname (himalaya://search) is not a real path, so :w always
+  " fails -- a bare :close would otherwise refuse with E37 for exactly
+  " the edits this form exists to make.
+  nnoremap <buffer> q     <Cmd>close!<CR>
+endfunction
+
+" goda-himalaya-switcher/goda-himalaya-move/goda-himalaya-action no longer need an
+" entry here: each one's own render() (autoload/himalaya/{switcher,
+" move,action}.vim in goda-himalaya.vim) now binds its own standard
+" <CR>/q itself (goda_himalaya#picker#bind_keymaps(), autoload/himalaya/
+" picker.vim), switcher adding its own <C-o> on top the same way --
+" see that module's own file header. goda-himalaya-flagcolor (opened via
+" the action menu's own "Set flag color" Chain) picks this up for
+" free too, now that it is built the same way; it had no entry here
+" at all before, which meant <CR> silently did nothing in it.
+augroup himalaya-keymaps
+  autocmd! *
+  autocmd FileType goda-himalaya-envelope call s:init_envelope()
+  autocmd FileType goda-himalaya-mailbox call s:init_mailbox()
+  autocmd FileType goda-himalaya-read call s:init_read()
+  autocmd FileType goda-himalaya-compose call s:init_compose()
+  autocmd FileType goda-himalaya-search call s:init_search()
+augroup END
+" }}}
