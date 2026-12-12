@@ -1,4 +1,4 @@
-#import "@preview/js:0.1.3": *
+#import "@preview/js:0.1.4": *
 #import "@preview/cjk-spacer:0.2.1": cjk-spacer
 
 #show: cjk-spacer
