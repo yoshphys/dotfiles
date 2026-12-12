@@ -83,6 +83,7 @@ local lsp_servers = {
   "jetls",    -- for julia
   "ruff",     -- for python
   "gopls",    -- for golang
+  "taplo",    -- for TOML
 }
 
 local capabilities = vim.lsp.protocol.make_client_capabilities()
