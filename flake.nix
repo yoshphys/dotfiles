@@ -25,7 +25,6 @@
     # `nixpkgs` input, since it needs specific kernel/firmware versions for
     # RPi5 hardware support.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-    himalaya-tui.url = "github:pimalaya/himalaya-tui"; # keeps its own pinned nixpkgs; `follows` broke onig_sys's pkg-config lookup
     flake-parts.url = "github:hercules-ci/flake-parts";
     neovim-overlay.url = "github:nix-community/neovim-nightly-overlay";
     fenix = { # for rust

@@ -89,3 +89,4 @@ with pkgs; [
 
   # brewCasks ######################################
   # I decided not to use brewCasks of brew-nix. I use brewCasks in nix-darwin instead.
+]
