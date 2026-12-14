@@ -44,7 +44,14 @@ function! s:detect_version() abort
   if has('nvim')
     " "NVIM v0.13.0-nightly+7f85c2f": the commit hash makes this precise
     " enough to catch a Nix rebuild even without a version bump.
-    return execute('version')->matchstr('NVIM\s\+\zs\S\+')
+    " NOTE: match inside a single line. Vim's \s is [ \t] only, so \S
+    " matches a newline too, and against the whole :version output \S\+ ran
+    " past the version into the next line ("Build type: Release"), which
+    " writefile() then stored as a NUL byte. A collection is no safer:
+    " putting "\n" in one makes it match the end-of-line (see :h /[\n]).
+    " split() drops the leading empty item execute() produces.
+    return execute('version')->split("\n")->get(0, '')
+          \ ->matchstr('NVIM\s\+\zs\S\+')
   else
     " v:version alone is only major.minor (e.g. "901") and stays the same
     " across Vim patch releases, so a Nix rebuild could slip through;
