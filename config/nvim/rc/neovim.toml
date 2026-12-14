@@ -418,3 +418,30 @@ lua_source = """
   require("markdown-table-mode").setup({})
   -- The toggle command is `:Mtm`
 """
+
+[[plugins]] # Emacs Org mode, reimplemented in pure Lua: needs no treesitter
+# parser, no external binary and no companion plugin.
+repo = "xheisenbugx/org.nvim"
+# Upstream recommends eager loading: the entry module is small and the heavy
+# parts (agenda, export, babel, ...) are required on first use. Eager loading
+# is also what keeps the global [Space]o maps (agenda, capture) alive outside
+# org buffers, which is the whole point of them.
+lazy = false
+lua_source = """
+  require("org").setup({
+    org_directory = "~/org",
+    agenda_files = { "~/org/**/*.org" },
+    default_notes_file = "~/org/refile.org",
+    mappings = {
+      -- Follow this config's [Space] prefix instead of org.nvim's default
+      -- <leader>o: mapleader is never set here, so <leader> is still a
+      -- backslash, which is awkward to type.
+      -- NOTE: rc/options.rc.vim maps <Space> to [Space] in normal and visual
+      -- mode only, so prefixed maps org.nvim registers for other modes are
+      -- unreachable (harmless, just dead).
+      prefix = "[Space]o",
+    },
+  })
+  -- Emacs-style keys (<C-c><C-t>, <C-c><C-s>, ...) come for free inside org
+  -- buffers; `g?` lists every keymap of the current org buffer.
+"""
