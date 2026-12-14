@@ -28,9 +28,12 @@ lazy = false
 [[plugins]] # terminal/shell UIs; the successor of ddt.vim
 repo = "Shougo/goda-term.vim"
 hooks_file = "$VIM_CONFIG_PATH/rc/goda-term.vim"
-hook_post_update = '''
-  call goda_term#build()
-'''
+# NOTE: no hook_post_update. Since goda.vim 0.20.0 / goda-pm-ext 0.2.1 the
+# installer rebuilds a plugin's binary itself after an update (at once when
+# the plugin is loaded, else when it next starts, its sources being newer:
+# goda#outdated()). The plugin repos live in ~/.cache with real mtimes, so
+# that staleness check works here -- unlike the one for our own config
+# module under $VIM_CONFIG_PATH, which is why :GodaTermBuild stays.
 
 [[plugins]]
 repo = "Shougo/goda-term-ui-shell.vim"
@@ -44,9 +47,7 @@ on_source = "goda-term.vim"
 repo = "Shougo/goda-cmp.vim"
 on_event = ["InsertEnter", "CmdlineEnter"]
 hooks_file = "$VIM_CONFIG_PATH/rc/goda-cmp.vim"
-hook_post_update = '''
-  call goda_cmp#build()
-'''
+# NOTE: no hook_post_update; see the goda-term.vim entry above.
 
 [[plugins]]
 repo = "Shougo/goda-cmp-ui-pum.vim"
