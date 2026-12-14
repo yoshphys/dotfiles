@@ -53,9 +53,6 @@ with pkgs; [
   ])
   rlwrap # for CLI tools
 
-  # web app ########################################
-  # dioxus-cli
-
   # productivity ###################################
   typst
   marp-cli
@@ -63,8 +60,6 @@ with pkgs; [
   pdf2svg
   yj # enable shell parsing yaml
   poppler-utils # for handling PDF
-  touying # Export presentation slides in various formats for Touying
-  # tanim-cli # Render typst files to video in command line
 
   # science/technology #############################
   root
@@ -84,7 +79,6 @@ with pkgs; [
 
   # LSP/formatter ##################################
   kakehashi
-  zk-lsp
   tree-sitter
   tinymist
   ruff
@@ -95,4 +89,3 @@ with pkgs; [
 
   # brewCasks ######################################
   # I decided not to use brewCasks of brew-nix. I use brewCasks in nix-darwin instead.
-]

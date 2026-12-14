@@ -22,8 +22,6 @@ nix-darwin.lib.darwinSystem {
         inputs.fenix.overlays.default
         (final: prev: {
           kakehashi = prev.callPackage ../../pkgs/kakehashi { };
-          zk-lsp = prev.callPackage ../../pkgs/zk-lsp { };
-          tanim-cli = prev.callPackage ../../pkgs/tanim-cli { };
           editprompt = prev.callPackage ../../pkgs/editprompt { };
           edit-in-app = prev.callPackage ../../pkgs/edit-in-app { };
         })
