@@ -415,7 +415,7 @@ augroup himalaya-keymaps
   " Only the account picker's tree is expandable, so this is not wildcarded
   " over goda-himalaya-*-picker.
   autocmd FileType goda-himalaya-account-picker
-        \ nnoremap <buffer> <C-o>
+        \ nnoremap <buffer> o
         \   <Cmd>call goda_himalaya#account_picker#toggle_expand()<CR>
   autocmd FileType goda-himalaya-envelope call s:init_envelope()
   autocmd FileType goda-himalaya-mailbox call s:init_mailbox()
