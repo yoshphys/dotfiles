@@ -22,6 +22,11 @@
   };
 
   nixpkgs.hostPlatform = inputs.system;
+
+  # Lightweight aarch64-linux builder VM (native, no emulation, on Apple
+  # Silicon) - needed to build aarch64-linux derivations locally, e.g. the
+  # Raspberry Pi 5 NixOS SD image.
+  nix.linux-builder.enable = true;
   users.users.${inputs.username} = {
     home = "/Users/${inputs.username}";
   };
