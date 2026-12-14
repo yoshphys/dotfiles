@@ -42,4 +42,17 @@
       };
     };
   };
+
+  # The Pi 5's onboard Broadcom WiFi chip occasionally crashes its firmware
+  # under hostapd (brcmf_fw_crashed in dmesg); the kernel re-enumerates it
+  # over SDIO and it comes back fine at the hardware level, but
+  # hostapd.service does NOT restart on its own: it's BindsTo=
+  # sys-subsystem-net-devices-wlan0.device, so losing that device stops it
+  # as a deliberate stop (Restart=always does not apply to those), and
+  # nothing re-triggers a start when the device reappears. This rule tags
+  # wlan0 so systemd starts hostapd whenever the interface (re-)appears,
+  # covering firmware-crash recovery, not just normal boot.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hostapd.service"
+  '';
 }
