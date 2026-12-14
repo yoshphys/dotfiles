@@ -1,25 +1,22 @@
-OS := $(shell uname -s)
+CORES := $(shell sysctl -n hw.ncpu 2>/dev/null || nproc)
 
-ifeq ($(OS),Darwin)
-	HOST := $(shell hostname -s)
-	CORES = $(shell sysctl -n hw.ncpu)
-else
-	HOST := $(shell uname -n)
-	CORES = $(shell nproc)
-endif
+.PHONY: debby
+# debby: this Mac, built and activated locally.
+debby:
+	sudo darwin-rebuild switch --flake .#debby --cores $(CORES)
 
-.PHONY:
-darwin-bootstrap:
-	sudo -H nix --extra-experimental-features 'nix-command flakes' run nix-darwin/master#darwin-rebuild -- switch --flake .#$(HOST) --impure --cores $(CORES)
+.PHONY: einstein
+# einstein: Raspberry Pi 5 (NixOS Time Machine server + WiFi AP). Run from
+# debby: built here via the aarch64-linux linux-builder VM, then pushed over
+# SSH and activated with remote sudo, since `yosh` has no local password set
+# on the Pi (SSH-key-only access).
+einstein:
+	nix run nixpkgs#nixos-rebuild -- switch \
+		--flake .#einstein \
+		--target-host yosh@einstein.local \
+		--use-remote-sudo \
+		--cores $(CORES)
 
-.PHONY:
-darwin-upgrade:
-	sudo -H nix run nix-darwin -- switch --flake .#$(HOST) --cores $(CORES)
-
-.PHONY:
-nixos-bootstrap:
-	echo "Please run 'nixos-generate-config' and 'nixos-rebuild switch' manually"
-
-.PHONY:
-nixos-upgrade:
-	sudo nixos-rebuild switch --flake .#$(HOST)
+.PHONY: update
+update:
+	nix flake update
