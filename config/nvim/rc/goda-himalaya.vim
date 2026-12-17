@@ -300,9 +300,14 @@ function! s:init_envelope() abort
   " marks itself.
   xnoremap <buffer> >>   :<C-u>call goda_himalaya#envelope#stage_visual_range()<CR>
   xnoremap <buffer> <<   :<C-u>call goda_himalaya#envelope#unstage_visual_range()<CR>
-  " Re-fetches whatever is newer than the cursor (just this page if the
-  " cursor is already on the first one): see goda_himalaya#envelope#reload().
-  nnoremap <buffer> gR   <Cmd>call goda_himalaya#envelope#reload()<CR>
+  " gR keeps meaning "refresh" but is now only the cheap half: prepend
+  " whatever arrived above the first row, leaving every loaded row alone.
+  " <C-l> (Vim's own "redraw this" key) is the thorough half: re-fetch
+  " everything loaded, which also picks up flags changed from another
+  " client. NOT gr, which is reply_current() above.
+  " See :help goda_himalaya#envelope#fetch_new_mail().
+  nnoremap <buffer> gR    <Cmd>call goda_himalaya#envelope#fetch_new_mail()<CR>
+  nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#envelope#refresh_all()<CR>
   nnoremap <buffer> gS   <Cmd>call goda_himalaya#envelope#open_finder()<CR>
   nnoremap <buffer> g/   <Cmd>call <SID>search_envelope()<CR>
   nnoremap <buffer> gs   <Cmd>call <SID>open_account_picker()<CR>
@@ -335,12 +340,12 @@ function! s:init_mailbox() abort
   nnoremap <buffer> <<   <Cmd>call goda_himalaya#mailbox#unstage_current()<CR>
   xnoremap <buffer> >>   :<C-u>call goda_himalaya#mailbox#stage_visual_range()<CR>
   xnoremap <buffer> <<   :<C-u>call goda_himalaya#mailbox#unstage_visual_range()<CR>
-  " Unlike gR elsewhere, this also re-fetches what is already loaded
-  " (goda_himalaya#mailbox#reload() always bypasses the cache): a mailbox
-  " view has no one obvious "just this page" to limit a refresh to,
-  " since it may already be several pages deep per source (see
-  " autoload/goda_himalaya/mailbox.vim's own load-more).
-  nnoremap <buffer> gR   <Cmd>call goda_himalaya#mailbox#reload()<CR>
+  " Same split as the envelope list: gR prepends what arrived above each
+  " source's own boundary, <C-l> re-merges every page this view covers
+  " across every source. Both are asynchronous here (a merged view can be
+  " several pages deep per source), so neither blocks.
+  nnoremap <buffer> gR    <Cmd>call goda_himalaya#mailbox#fetch_new_mail()<CR>
+  nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#mailbox#refresh_all()<CR>
   nnoremap <buffer> gS   <Cmd>call goda_himalaya#mailbox#open_finder()<CR>
   nnoremap <buffer> gs   <Cmd>call <SID>open_account_picker()<CR>
   nnoremap <buffer> ]u   <Cmd>call goda_himalaya#mailbox#jump_unread(1)<CR>
