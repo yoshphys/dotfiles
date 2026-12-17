@@ -151,7 +151,14 @@ avahi修正後、Time Machineで`tma`を選択すると「The selected network b
 
 `tma`を宛先として、このMacからの初回バックアップが開始した。「1.99TB以上のディスクを推奨」という警告が出たが、内蔵ストレージ容量に対する一般的な目安でしかなく実害はないと判断して無視して進めた。
 
-## 18. まだやっていないこと
+## 18. hertzがファームウェアクラッシュ後に復帰しない件(2026-12-16)
+
+`brcmf_fw_crashed`後にhostapdを自動で再起動させるudevルール(`ENV{SYSTEMD_WANTS}+="hostapd.service"`)を入れていたが、2026-12-15 19:11のクラッシュ後もhostapdは止まったままだった(wlan0自体は約1秒で復活していた)。
+
+- **原因**: `services.udev.extraRules`は`99-local.rules`の先頭に書かれ、同じファイルの後ろの方にNixOSのscripted networkingが`KERNEL=="wlan0", ENV{SYSTEMD_WANTS}="network-addresses-wlan0.service"`(`+=`ではなく`=`)を追記していた。こちらが後から実行されるので、`hostapd.service`が上書きで消えていた(`udevadm info /sys/class/net/wlan0`で`SYSTEMD_WANTS=network-addresses-wlan0.service`だけになっているのを確認)
+- **恒久修正**: ルールを`services.udev.packages`経由の別ファイル`99-zz-hostapd-wlan0.rules`に移し、`99-local.rules`より後に評価されるようにした(`wifi-ap.nix`)。`udevadm test --action=add /sys/class/net/wlan0`で`SYSTEMD_WANTS=network-addresses-wlan0.service hostapd.service`になることを確認済み
+
+## 19. まだやっていないこと
 
 1. `tmb`側(もう一台のMac用)の初回バックアップ設定
 2. (将来)`~/dotfiles`への本統合: `hosts/einstein`をdebbyと同じ形(`default.nix` + `packages.nix`分離)に整理して`flake.nix`に`nixosConfigurations.einstein`を追加

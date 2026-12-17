@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   # Bridge the Pi's WiFi radio into the existing LAN, so AP clients get
   # DHCP/routing from the existing router, not from the Pi. This is a
@@ -52,7 +52,15 @@
   # nothing re-triggers a start when the device reappears. This rule tags
   # wlan0 so systemd starts hostapd whenever the interface (re-)appears,
   # covering firmware-crash recovery, not just normal boot.
-  services.udev.extraRules = ''
-    ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hostapd.service"
-  '';
+  #
+  # This must NOT live in services.udev.extraRules: that text goes at the
+  # top of 99-local.rules, and NixOS's scripted networking appends its own
+  #   KERNEL=="wlan0", ENV{SYSTEMD_WANTS}="network-addresses-wlan0.service"
+  # to the same file, a plain `=` that runs later and wipes out our `+=`.
+  # A separate file named to sort after 99-local.rules runs last instead.
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/99-zz-hostapd-wlan0.rules" ''
+      ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hostapd.service"
+    '')
+  ];
 }
