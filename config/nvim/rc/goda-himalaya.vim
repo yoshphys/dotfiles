@@ -18,8 +18,8 @@
 " lese-reclaim-mappings uses for lese.)
 
 " hook_add {{{
-" :Himalaya: the plugin's own entry point -- opens whichever mailbox
-" goda_himalaya#config()'s own default_mailbox names (see the
+" :Himalaya: the plugin's own entry point -- opens whichever mailbox or
+" bundle goda_himalaya#config()'s own default_list names (see the
 " goda_himalaya#config() call below), the same list view you would get by
 " picking it from the account picker yourself.
 command! Himalaya call goda_himalaya#open_default()
@@ -91,13 +91,13 @@ function! s:create_popup_window(anchor) abort
 endfunction
 
 " The account picker is a *buffer-local* "gs" in list views
-" (goda-himalaya-envelope/goda-himalaya-mailbox) and the read buffer
+" (goda-himalaya-envelope/goda-himalaya-bundle) and the read buffer
 " (goda-himalaya-read), not a global key (see
-" s:init_envelope()/s:init_mailbox()/s:init_read() below) -- there being no
+" s:init_envelope()/s:init_bundle()/s:init_read() below) -- there being no
 " point reaching for an account picker from outside himalaya in the first
 " place. Lists goda_himalaya#accounts_registry()' and
-" goda_himalaya#custom_mailbox_registry()' own names together and starts
-" the cursor on whichever default_mailbox names.
+" goda_himalaya#bundle_registry()' own names together and starts
+" the cursor on whichever default_list names.
 function! s:open_account_picker() abort
   call s:open_himalaya_popup('account-picker', {anchor -> goda_himalaya#account_picker#render(anchor)})
 endfunction
@@ -117,34 +117,32 @@ function! s:expand_and_move(mailbox) abort
   return {-> [goda_himalaya#account_picker#expand(), goda_himalaya#account_picker#jump_to_child(mailbox)]}
 endfunction
 
-" goda_himalaya#config()'s own "accounts", "custom_mailbox" and
-" "default_mailbox" (see autoload/goda_himalaya.vim's own doc comment for
-" all three). "accounts" registers real himalaya accounts (by their own
-" name, as goda_himalaya#accounts() itself names them) so the account picker can
-" list and expand them into their own real mailboxes; "custom_mailbox"
-" is goda_himalaya#mailbox#open()'s config, a named view merging one or more
-" (account, mailbox, query) sources -- {mailbox} is always written out
-" explicitly below (never left to resolve to "that account's own
-" inbox" on its own). {query}, himalaya's own query language verbatim,
-" no pattern/regex of this plugin's own (see goda-himalaya.vim's
-" autoload/goda_himalaya/mailbox.vim file header). "default_mailbox" is what
+" goda_himalaya#config()'s own "accounts", "bundles" and "default_list"
+" (see :help goda-himalaya-lists and goda_himalaya#config()). "accounts"
+" registers real himalaya accounts (by their own name, as
+" goda_himalaya#accounts() itself names them) so the account picker can
+" list and expand them into their own mailboxes; "bundles" defines
+" bundles (goda_himalaya#bundle#open()), each binding one or more
+" (account, mailbox, query) sources into one list -- {mailbox} is always
+" written out explicitly below (never left to resolve to "that account's
+" own inbox" on its own). {query}, himalaya's own query language
+" verbatim, no pattern/regex of this plugin's own (see goda-himalaya.vim's
+" autoload/goda_himalaya/bundle.vim file header). "default_list" is what
 " the account picker starts the cursor on, and :Himalaya opens directly:
-" ['osaka-ne', 'Inbox'] (2 elements) names an account's own real
-" mailbox directly, expanding "osaka-ne" in the account picker. ['unified']
-" (1 element) instead opens custom_mailbox's own "unified" entry's
-" merged view.
+" #{account: 'osaka-ne', mailbox: 'Inbox'} names an account's mailbox,
+" expanding "osaka-ne" in the account picker; #{bundle: 'unified'}
+" instead opens the "unified" bundle.
 "
-" "accounts"/"custom_mailbox" are each a plain Vim List (not a
+" "accounts"/"bundles" are each a plain Vim List (not a
 " Dictionary keyed by name -- a Dictionary's own key order is NOT
 " insertion order in Vim, confirmed empirically, so it could never
 " reliably reflect the order written below), each entry its own
 " {name: ...} plus display_name/etc. -- see goda-himalaya.vim's
-" goda_himalaya#account_spec()/goda_himalaya#custom_mailbox_spec() for looking
-" one up by {name} afterward. The account picker shows custom_mailbox
-" entries first, then accounts, each group in exactly this List's own
+" goda_himalaya#account_spec()/goda_himalaya#bundle_spec() for looking
+" one up by {name} afterward. The account picker shows bundles first, then accounts, each group in exactly this List's own
 " order.
 call goda_himalaya#config(#{
-      \ default_mailbox: ['unified'],
+      \ default_list: #{bundle: 'unified'},
       \ max_concurrent_requests: 4,
       \ accounts: [
       \   #{name: 'osaka-ne', display_name: "🎓.osaka", default_action: s:expand_and_move('Inbox')},
@@ -153,7 +151,7 @@ call goda_himalaya#config(#{
       \   #{name: 'gmail-phys', display_name: "\ue7f0.phys", default_action: s:expand_and_move('Inbox')},
       \   #{name: 'yahoo_japan', display_name: "\uf19e.jp", default_action: s:expand_and_move('Inbox')},
       \ ],
-      \ custom_mailbox: [
+      \ bundles: [
       \   #{name: 'new', display_name: '🆕 New', sources: [
       \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'not flag seen'},
       \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'not flag seen'},
@@ -176,6 +174,8 @@ call goda_himalaya#config(#{
       \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'flag flagged'},
       \   ]},
       \ ],
+      \ preview_mark_seen: v:true,
+      \ auto_fetch_interval: 15 * 60,
       \ })
 
 
@@ -247,7 +247,7 @@ function! s:search_envelope() abort
   call goda_himalaya#search#render(account, mailbox, target)
 endfunction
 
-" <C-d>/<C-u> in a goda-himalaya-envelope/goda-himalaya-mailbox buffer: scrolls
+" <C-d>/<C-u> in a goda-himalaya-envelope/goda-himalaya-bundle buffer: scrolls
 " the preview pane (goda_himalaya#preview#scroll(), see "p" below) when one
 " is open for this list, same as finder's own <C-d>/<C-u>; otherwise
 " falls back to this window's own plain page down/up, so having no
@@ -263,15 +263,15 @@ endfunction
 " ga opens an action menu (autoload/goda_himalaya/action.vim): this file
 " only decides where the window goes (s:open_himalaya_popup(), same as
 " account-picker/move); WHAT it lists is entirely
-" goda_himalaya#envelope#actions()'/goda_himalaya#mailbox#actions()'/
+" goda_himalaya#envelope#actions()'/goda_himalaya#bundle#actions()'/
 " goda_himalaya#read#actions()'/goda_himalaya#draft#actions()' own job, same as
 " the account picker never asking this file which accounts to show.
 function! s:open_envelope_action_menu() abort
   call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#envelope#actions(), anchor)})
 endfunction
 
-function! s:open_mailbox_action_menu() abort
-  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#mailbox#actions(), anchor)})
+function! s:open_bundle_action_menu() abort
+  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#bundle#actions(), anchor)})
 endfunction
 
 function! s:open_compose_action_menu() abort
@@ -329,36 +329,36 @@ function! s:init_envelope() abort
   xnoremap <buffer> ga   :<C-u>call goda_himalaya#envelope#stage_visual_range()<Bar>call <SID>open_envelope_action_menu()<CR>
 endfunction
 
-function! s:init_mailbox() abort
-  nnoremap <buffer> <CR> <Cmd>call goda_himalaya#mailbox#open_current()<CR>
-  nnoremap <buffer> gc   <Cmd>call goda_himalaya#draft#compose(get(goda_himalaya#mailbox#current(), 'account', ''))<CR>
-  nnoremap <buffer> gr   <Cmd>call goda_himalaya#mailbox#reply_current()<CR>
-  nnoremap <buffer> gf   <Cmd>call goda_himalaya#mailbox#forward_current()<CR>
+function! s:init_bundle() abort
+  nnoremap <buffer> <CR> <Cmd>call goda_himalaya#bundle#open_current()<CR>
+  nnoremap <buffer> gc   <Cmd>call goda_himalaya#draft#compose(get(goda_himalaya#bundle#current(), 'account', ''))<CR>
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#bundle#reply_current()<CR>
+  nnoremap <buffer> gf   <Cmd>call goda_himalaya#bundle#forward_current()<CR>
   " See s:init_envelope()'s own >>/<< comment for why the visual-mode
   " pair uses :<C-u>...<CR> rather than <Cmd>.
-  nnoremap <buffer> >>   <Cmd>call goda_himalaya#mailbox#stage_current()<CR>
-  nnoremap <buffer> <<   <Cmd>call goda_himalaya#mailbox#unstage_current()<CR>
-  xnoremap <buffer> >>   :<C-u>call goda_himalaya#mailbox#stage_visual_range()<CR>
-  xnoremap <buffer> <<   :<C-u>call goda_himalaya#mailbox#unstage_visual_range()<CR>
+  nnoremap <buffer> >>   <Cmd>call goda_himalaya#bundle#stage_current()<CR>
+  nnoremap <buffer> <<   <Cmd>call goda_himalaya#bundle#unstage_current()<CR>
+  xnoremap <buffer> >>   :<C-u>call goda_himalaya#bundle#stage_visual_range()<CR>
+  xnoremap <buffer> <<   :<C-u>call goda_himalaya#bundle#unstage_visual_range()<CR>
   " Same split as the envelope list: gR prepends what arrived above each
   " source's own boundary, <C-l> re-merges every page this view covers
   " across every source. Both are asynchronous here (a merged view can be
   " several pages deep per source), so neither blocks.
-  nnoremap <buffer> gR    <Cmd>call goda_himalaya#mailbox#fetch_new_mail()<CR>
-  nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#mailbox#refresh_all()<CR>
-  nnoremap <buffer> gS   <Cmd>call goda_himalaya#mailbox#open_finder()<CR>
+  nnoremap <buffer> gR    <Cmd>call goda_himalaya#bundle#fetch_new_mail()<CR>
+  nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#bundle#refresh_all()<CR>
+  nnoremap <buffer> gS   <Cmd>call goda_himalaya#bundle#open_finder()<CR>
   nnoremap <buffer> gs   <Cmd>call <SID>open_account_picker()<CR>
-  nnoremap <buffer> ]u   <Cmd>call goda_himalaya#mailbox#jump_unread(1)<CR>
-  nnoremap <buffer> [u   <Cmd>call goda_himalaya#mailbox#jump_unread(-1)<CR>
-  nnoremap <buffer> ]r   <Cmd>call goda_himalaya#mailbox#jump_read(1)<CR>
-  nnoremap <buffer> [r   <Cmd>call goda_himalaya#mailbox#jump_read(-1)<CR>
+  nnoremap <buffer> ]u   <Cmd>call goda_himalaya#bundle#jump_unread(1)<CR>
+  nnoremap <buffer> [u   <Cmd>call goda_himalaya#bundle#jump_unread(-1)<CR>
+  nnoremap <buffer> ]r   <Cmd>call goda_himalaya#bundle#jump_read(1)<CR>
+  nnoremap <buffer> [r   <Cmd>call goda_himalaya#bundle#jump_read(-1)<CR>
   " See s:init_envelope()'s own "p"/<C-d>/<C-u> comment.
   nnoremap <buffer> p    <Cmd>call goda_himalaya#preview#toggle()<CR>
   nnoremap <buffer> <C-d> <Cmd>call <SID>scroll_or_preview(1)<CR>
   nnoremap <buffer> <C-u> <Cmd>call <SID>scroll_or_preview(-1)<CR>
-  nnoremap <buffer> ga   <Cmd>call <SID>open_mailbox_action_menu()<CR>
+  nnoremap <buffer> ga   <Cmd>call <SID>open_bundle_action_menu()<CR>
   " See s:init_envelope()'s own ga comment.
-  xnoremap <buffer> ga   :<C-u>call goda_himalaya#mailbox#stage_visual_range()<Bar>call <SID>open_mailbox_action_menu()<CR>
+  xnoremap <buffer> ga   :<C-u>call goda_himalaya#bundle#stage_visual_range()<Bar>call <SID>open_bundle_action_menu()<CR>
 endfunction
 
 function! s:init_read() abort
@@ -371,16 +371,15 @@ function! s:init_read() abort
   nnoremap <buffer> gb <Cmd>call goda_himalaya#read#open_in_browser()<CR>
   nnoremap <buffer> gr <Cmd>call goda_himalaya#read#reply()<CR>
   nnoremap <buffer> gf <Cmd>call goda_himalaya#read#forward()<CR>
-  " Explicit set/clear -- see goda_himalaya#read#flag()'s own doc
-  " comment for why this can never be a toggle here (unlike envelope/
-  " mailbox's own "Toggle seen", which lives in the action menu only,
-  " with no direct key of its own). No "mark seen": opening this
-  " buffer already does that.
+  " Explicit set/clear, like the list views' own "Mark unseen" (which
+  " lives in the action menu only, with no direct key of its own) -- see
+  " goda_himalaya#read#flag()'s own doc comment. No "mark seen": opening
+  " this buffer already does that.
   nnoremap <buffer> gx <Cmd>call goda_himalaya#read#flag(v:false, 'seen')<CR>
   " Stages/unstages this message in its own origin list (see
   " goda_himalaya#read#stage()'s own doc comment); always acts on this one
   " message directly, there being no staged-set-vs-cursor distinction
-  " the way envelope/mailbox's own >>/<< have.
+  " the way envelope/bundle's own >>/<< have.
   nnoremap <buffer> >> <Cmd>call goda_himalaya#read#stage()<CR>
   nnoremap <buffer> << <Cmd>call goda_himalaya#read#unstage()<CR>
   nnoremap <buffer> ]] <Cmd>call goda_himalaya#read#next()<CR>
@@ -412,7 +411,7 @@ endfunction
 " NOTE: s:expand_and_move() above is installed as an account's
 " {default_action}, which the plugin runs from account_picker#select() and
 " from NOWHERE else -- so rebinding <CR> away from select() would silently turn
-" it off. (default_mailbox is unaffected either way: the cursor it lands on
+" it off. (default_list is unaffected either way: the cursor it lands on
 " comes from render()'s own s:go_to_default(), and :Himalaya from
 " goda_himalaya#open_default(); neither goes through select().)
 augroup himalaya-keymaps
@@ -423,7 +422,7 @@ augroup himalaya-keymaps
         \ nnoremap <buffer> o
         \   <Cmd>call goda_himalaya#account_picker#toggle_expand()<CR>
   autocmd FileType goda-himalaya-envelope call s:init_envelope()
-  autocmd FileType goda-himalaya-mailbox call s:init_mailbox()
+  autocmd FileType goda-himalaya-bundle call s:init_bundle()
   autocmd FileType goda-himalaya-read call s:init_read()
   autocmd FileType goda-himalaya-compose call s:init_compose()
   autocmd FileType goda-himalaya-search call s:init_search()
