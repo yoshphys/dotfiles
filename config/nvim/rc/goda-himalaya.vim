@@ -278,6 +278,15 @@ function! s:open_compose_action_menu() abort
   call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#draft#actions(), anchor)})
 endfunction
 
+" A bundle spans several accounts, so composing from one asks which to send
+" from, starting on the account of the message under the cursor -- read
+" here, before the picker's window takes the cursor away.
+function! s:compose_from_bundle() abort
+  let account = get(goda_himalaya#bundle#current(), 'account', '')
+  call s:open_himalaya_popup('sender', {anchor -> goda_himalaya#sender#render(account,
+        \ {name -> goda_himalaya#draft#compose(name)}, anchor)})
+endfunction
+
 function! s:open_read_action_menu() abort
   call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#read#actions(), anchor)})
 endfunction
@@ -331,7 +340,7 @@ endfunction
 
 function! s:init_bundle() abort
   nnoremap <buffer> <CR> <Cmd>call goda_himalaya#bundle#open_current()<CR>
-  nnoremap <buffer> gc   <Cmd>call goda_himalaya#draft#compose(get(goda_himalaya#bundle#current(), 'account', ''))<CR>
+  nnoremap <buffer> gc   <Cmd>call <SID>compose_from_bundle()<CR>
   nnoremap <buffer> gr   <Cmd>call goda_himalaya#bundle#reply_current()<CR>
   nnoremap <buffer> gf   <Cmd>call goda_himalaya#bundle#forward_current()<CR>
   " See s:init_envelope()'s own >>/<< comment for why the visual-mode
