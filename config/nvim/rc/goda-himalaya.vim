@@ -145,11 +145,11 @@ call goda_himalaya#config(#{
       \ default_list: #{bundle: 'unified'},
       \ max_concurrent_requests: 4,
       \ accounts: [
-      \   #{name: 'osaka-ne', display_name: "🎓.osaka", default_action: s:expand_and_move('Inbox')},
-      \   #{name: 'gmail-private', display_name: "\ue7f0.private", default_action: s:expand_and_move('Inbox')},
-      \   #{name: 'gmail-work', display_name: "\ue7f0.work", default_action: s:expand_and_move('Inbox')},
-      \   #{name: 'gmail-phys', display_name: "\ue7f0.phys", default_action: s:expand_and_move('Inbox')},
-      \   #{name: 'yahoo_japan', display_name: "\uf19e.jp", default_action: s:expand_and_move('Inbox')},
+      \   #{name: 'osaka-ne', display_name: "🎓.osaka", default_action: s:expand_and_move('Inbox'), auto_index: v:true},
+      \   #{name: 'gmail-private', display_name: "\ue7f0.private", default_action: s:expand_and_move('Inbox'), auto_index: v:true},
+      \   #{name: 'gmail-work', display_name: "\ue7f0.work", default_action: s:expand_and_move('Inbox'), auto_index: v:true},
+      \   #{name: 'gmail-phys', display_name: "\ue7f0.phys", default_action: s:expand_and_move('Inbox'), auto_index: v:true},
+      \   #{name: 'yahoo_japan', display_name: "\uf19e.jp", default_action: s:expand_and_move('Inbox'), auto_index: v:true},
       \ ],
       \ bundles: [
       \   #{name: 'new', display_name: '🆕 New', sources: [
