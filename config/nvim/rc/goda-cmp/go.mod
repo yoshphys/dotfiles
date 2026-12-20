@@ -10,6 +10,7 @@ require (
 	github.com/delphinus/goda-cmp-ext-fuzzy.vim v0.1.0
 	github.com/delphinus/goda-cmp-ext-luasrc.vim v0.1.0
 	github.com/yoshphys/goda-cmp-ext-vsnip v0.1.0
+	github.com/yoshphys/goda-himalaya.vim/ext v0.0.0-20261220072654-1e5927fcfe2a
 )
 
 require github.com/Shougo/goda.vim v0.9.0 // indirect

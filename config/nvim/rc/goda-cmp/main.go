@@ -53,6 +53,7 @@ import (
 	"github.com/delphinus/goda-cmp-ext-luasrc.vim/ext/source/luasrc"
 
 	"github.com/yoshphys/goda-cmp-ext-vsnip/ext/source/vsnip"
+	"github.com/yoshphys/goda-himalaya.vim/ext/source/himalaya"
 )
 
 // The shell history files, for the source and its sorter (ddc.ts's
@@ -89,6 +90,7 @@ func main() {
 	b.AddSource(shellnative.New(shellnative.Params{Shell: "zsh"}))
 	b.AddSource(bridge.Source("nvimlsp", luasrc.NvimLSPModule))
 	b.AddSource(vsnip.New())
+	b.AddSource(himalaya.New())
 
 	b.AddFilter(converterremoveoverlap.New())
 	b.AddFilter(convertertruncateabbr.New(convertertruncateabbr.Params{MaxWidth: 20}))
@@ -181,6 +183,10 @@ func main() {
 				ForceCompletionPattern: `\S/\S*`,
 			},
 			"vsnip": {Mark: "[v]"},
+			// Recipients in a goda-himalaya compose buffer, matched (in the
+			// address or the name) and ranked already: no matchers or
+			// sorters of ours, which would drop or reorder them.
+			"himalaya": {Mark: "[mail]", Matchers: []string{}, Sorters: []string{}},
 		},
 	})
 	if hasMocword {
@@ -202,6 +208,12 @@ func main() {
 		"markdown", "markdown_inline", "gitcommit", "comment", "text",
 	}, cmp.Config{
 		Sources: append(append(append([]string{}, commonSources...), "line", "vsnip"), withMocword...),
+	})
+
+	// goda-himalaya's compose buffer: recipients in To/Cc/Bcc (the
+	// himalaya source answers nothing elsewhere), prose in the body.
+	b.PatchFiletype(himalaya.Filetype, cmp.Config{
+		Sources: append(append(append([]string{"himalaya"}, commonSources...), "line", "vsnip"), withMocword...),
 	})
 
 	// For Claude Code / the Julia REPL in nvim-aibo.

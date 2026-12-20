@@ -14,3 +14,5 @@ github.com/delphinus/goda-cmp-ext-luasrc.vim v0.1.0 h1:51Puk602MMiUX4BvwkkQXK8LU
 github.com/delphinus/goda-cmp-ext-luasrc.vim v0.1.0/go.mod h1:CDH5A3gHQO6XrzYii7ei8faLnldR7lY0q9V7HHCVRB4=
 github.com/yoshphys/goda-cmp-ext-vsnip v0.1.0 h1:OGduvb4jwfwn8456wSJJv6tnEa4mnEgXpUITMHLTDhU=
 github.com/yoshphys/goda-cmp-ext-vsnip v0.1.0/go.mod h1:uhjl/UDXfz7DygvarmZbJwtfBw4oPJtipDTe+0vZaow=
+github.com/yoshphys/goda-himalaya.vim/ext v0.0.0-20261220072654-1e5927fcfe2a h1:F1B6Alruv5x27IaSWz3XNZu+3YQKIDNfUDjdtS3g9Ac=
+github.com/yoshphys/goda-himalaya.vim/ext v0.0.0-20261220072654-1e5927fcfe2a/go.mod h1:TrKXI7pqFQymCmGgS9pr5G1lx9Bb5i4yLQxeuAaLDo4=
