@@ -38,6 +38,7 @@ nix-darwin.lib.darwinSystem {
           ../../home-manager/programs/nushell.nix
           ../../home-manager/programs/nvim.nix
           ../../home-manager/programs/rex.nix
+          ../../home-manager/programs/hammerspoon.nix
           ../../home-manager/programs/edit-in-app.nix
           ../../home-manager/programs/julia.nix
         ];

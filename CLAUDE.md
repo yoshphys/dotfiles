@@ -6,7 +6,7 @@
 
 ## config/nix/
 - `home-manager/base.nix` — base home-manager config
-- `home-manager/programs/` — per-program home-manager modules (nvim, nushell, rex, edit-in-app, julia)
+- `home-manager/programs/` — per-program home-manager modules (nvim, nushell, rex, hammerspoon, edit-in-app, julia)
 - `hosts/debby/` — host-specific config (Mac: default.nix, packages.nix, brewCasks.nix)
 - `nix-darwin/default.nix` — system-level nix-darwin config
 - `pkgs/` — custom Nix packages (edit-in-app, editprompt, kakehashi, tanim-cli, zk-lsp)
@@ -32,6 +32,9 @@
 ## config/rex/
 - `init.lua` — Rex terminal config (deployed to `~/.config/rex` by `home-manager/programs/rex.nix`); loads the modules, then plain `rex.bind` lines
 - `editprompt.lua` — `cmd+e`, the editprompt prompt editor
+
+## config/hammerspoon/
+- `init.lua` — Hammerspoon as the default browser, only to route links: those opened from Rex open in terminal-browser in a Rex split, the rest go to Safari
 
 ## config/nushell/
 - `config.nu`, `env.nu`

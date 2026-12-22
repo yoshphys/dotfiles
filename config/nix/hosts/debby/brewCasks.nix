@@ -13,6 +13,7 @@
   "font-hack-nerd-font"
   "ghostty"
   "gimp"
+  "hammerspoon" # routes links opened from Rex to terminal-browser
   "github"
   "google-chrome"
   "honto"
@@ -32,6 +33,7 @@
   "rex-app" # terminal multiplexer with persistent sessions
   "slack"
   "stats"
+  "terminal-browser" # terminal-based web browser
   "xquartz"
   "zoom"
 ]

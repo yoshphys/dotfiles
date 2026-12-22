@@ -23,6 +23,15 @@ if ($env.REX_BIN_DIR? | is-not-empty) {
     $env.PATH = ($env.PATH | prepend $env.REX_BIN_DIR)
 }
 
+# Inside Rex, programs that open a browser through $BROWSER (Python's
+# webbrowser, so Jupyter, and gh and the like) use terminal-browser in a split
+# beside this pane. That also covers the file:// pages Jupyter opens, which the
+# Hammerspoon link router never sees. rex-browser comes from
+# config/nix/home-manager/programs/rex.nix.
+if ($env.REX_BLOCK? | is-not-empty) {
+    $env.BROWSER = ($env.HOME + "/.nix-profile/bin/rex-browser")
+}
+
 $env.MOCWORD_DATA = ($env.HOME + '/.mocword/mocword.sqlite')
 
 # Load API keys from ~/.apikeys so they're available in non-interactive sessions too
