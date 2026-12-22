@@ -5,7 +5,6 @@
   "blender" # rendering engene
   "calibre"
   "claude"
-  "cmux" # integrated terminal app using libghostty
   "deepl"
   "discord"
   "espanso" # text expander
