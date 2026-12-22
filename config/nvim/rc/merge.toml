@@ -28,6 +28,10 @@ repo = "catppuccin/vim"
 name = "catppuccin"
 hook_add = '''
   colorscheme catppuccin_macchiato
+  " catppuccin/vim is written for Vim and leaves NormalFloat undefined, so
+  " Neovim's default link to Pmenu (mantle, darker than base) shows through.
+  " Give floating windows the normal background instead.
+  highlight! link NormalFloat Normal
 '''
 
 ##################################################
