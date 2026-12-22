@@ -29,6 +29,7 @@
   "microsoft-word"
   "obsidian"
   "raycast"
+  "rex-app" # terminal multiplexer with persistent sessions
   "slack"
   "stats"
   "xquartz"

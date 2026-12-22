@@ -6,7 +6,7 @@
 
 ## config/nix/
 - `home-manager/base.nix` — base home-manager config
-- `home-manager/programs/` — per-program home-manager modules (nvim, nushell, edit-in-app, julia)
+- `home-manager/programs/` — per-program home-manager modules (nvim, nushell, rex, edit-in-app, julia)
 - `hosts/debby/` — host-specific config (Mac: default.nix, packages.nix, brewCasks.nix)
 - `nix-darwin/default.nix` — system-level nix-darwin config
 - `pkgs/` — custom Nix packages (edit-in-app, editprompt, kakehashi, tanim-cli, zk-lsp)
@@ -28,6 +28,10 @@
 - `rc/neovim.rc.lua` — neovim-only options, keymaps and autocmds (InlineVimrc)
 - `rc/unix.rc.vim` — Unix-only settings (InlineVimrc)
 - `rc/ft.vim` — plugin-independent per-filetype settings (merge.toml's file-level `hooks_file`, parsed into `[ftplugin]` entries)
+
+## config/rex/
+- `init.lua` — Rex terminal config (deployed to `~/.config/rex` by `home-manager/programs/rex.nix`); loads the modules, then plain `rex.bind` lines
+- `editprompt.lua` — `cmd+e`, the editprompt prompt editor
 
 ## config/nushell/
 - `config.nu`, `env.nu`
