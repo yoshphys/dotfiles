@@ -31,7 +31,7 @@ with pkgs; [
   # git ############################################
   gh # github cli
   ghq
-  lazygit
+  # lazygit comes from programs.lazygit (home-manager/programs/nushell.nix)
 
   # programming ####################################
   cmake

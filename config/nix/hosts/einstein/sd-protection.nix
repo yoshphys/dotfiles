@@ -1,7 +1,7 @@
 { ... }:
 {
   # Keep frequently-churning state off the SD card and in RAM instead, to
-  # reduce write wear. The two SSDs (mounted by modules/timemachine.nix) and
+  # reduce write wear. The two SSDs (mounted by timemachine.nix) and
   # the SD-card boot/nix-store partitions are the only persistent writes
   # that should remain.
 

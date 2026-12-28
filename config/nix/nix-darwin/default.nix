@@ -47,10 +47,8 @@
     onActivation = {
       autoUpdate = true;
       upgrade = true;
+      # nix-darwin passes --force-cleanup to `brew bundle` itself for this.
       cleanup = "uninstall";
-      extraFlags = [
-        "--force-cleanup"
-      ];
     };
     casks = inputs.brewCasks;
     taps = inputs.brewTaps;

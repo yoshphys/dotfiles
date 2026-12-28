@@ -1,5 +1,5 @@
 {
-  description = "Yosh's Nix Configurarion";
+  description = "Yosh's Nix Configuration";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";

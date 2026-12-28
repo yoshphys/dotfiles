@@ -22,7 +22,9 @@ stdenv.mkDerivation {
     description = "Tree-sitter based language server bridge";
     homepage = "https://github.com/atusy/kakehashi";
     license = lib.licenses.mit;
-    platforms = [ "aarch64-darwin" "x86_64-darwin" ];
+    # src is the aarch64-apple-darwin release tarball, nothing else.
+    platforms = [ "aarch64-darwin" ];
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     mainProgram = "kakehashi";
   };
 }
