@@ -125,8 +125,9 @@ endfunction
 " bundles (goda_himalaya#bundle#open()), each binding one or more
 " (account, mailbox, query) sources into one list -- {mailbox} is always
 " written out explicitly below (never left to resolve to "that account's
-" own inbox" on its own). {query}, himalaya's own query language
-" verbatim, no pattern/regex of this plugin's own (see goda-himalaya.vim's
+" own inbox" on its own). {query}, himalaya v3's own query language
+" verbatim (is:unread, is:flagged...; :help goda-himalaya-query), no
+" pattern/regex of this plugin's own (see goda-himalaya.vim's
 " autoload/goda_himalaya/bundle.vim file header). "default_list" is what
 " the account picker starts the cursor on, and :Himalaya opens directly:
 " #{account: 'osaka-ne', mailbox: 'Inbox'} names an account's mailbox,
@@ -153,11 +154,11 @@ call goda_himalaya#config(#{
       \ ],
       \ bundles: [
       \   #{name: 'new', display_name: '🆕 New', sources: [
-      \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'not flag seen'},
-      \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'not flag seen'},
-      \     #{account: 'gmail-work', mailbox: 'Inbox', query: 'not flag seen'},
-      \     #{account: 'gmail-phys', mailbox: 'Inbox', query: 'not flag seen'},
-      \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'not flag seen'},
+      \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'is:unread'},
+      \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'is:unread'},
+      \     #{account: 'gmail-work', mailbox: 'Inbox', query: 'is:unread'},
+      \     #{account: 'gmail-phys', mailbox: 'Inbox', query: 'is:unread'},
+      \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'is:unread'},
       \   ]},
       \   #{name: 'unified', display_name: 'All', sources: [
       \     #{account: 'osaka-ne', mailbox: 'Inbox'},
@@ -167,11 +168,11 @@ call goda_himalaya#config(#{
       \     #{account: 'yahoo_japan', mailbox: 'INBOX'},
       \   ]},
       \   #{name: 'flagged', display_name: '🏳️‍🌈 Flagged', sources: [
-      \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'flag flagged'},
-      \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'flag flagged'},
-      \     #{account: 'gmail-work', mailbox: 'Inbox', query: 'flag flagged'},
-      \     #{account: 'gmail-phys', mailbox: 'Inbox', query: 'flag flagged'},
-      \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'flag flagged'},
+      \     #{account: 'osaka-ne', mailbox: 'Inbox', query: 'is:flagged'},
+      \     #{account: 'gmail-private', mailbox: 'Inbox', query: 'is:flagged'},
+      \     #{account: 'gmail-work', mailbox: 'Inbox', query: 'is:flagged'},
+      \     #{account: 'gmail-phys', mailbox: 'Inbox', query: 'is:flagged'},
+      \     #{account: 'yahoo_japan', mailbox: 'INBOX', query: 'is:flagged'},
       \   ]},
       \ ],
       \ preview_mark_seen: v:true,
@@ -264,6 +265,7 @@ endfunction
 " only decides where the window goes (s:open_himalaya_popup(), same as
 " account-picker/move); WHAT it lists is entirely
 " goda_himalaya#envelope#actions()'/goda_himalaya#bundle#actions()'/
+" goda_himalaya#thread#actions()'/
 " goda_himalaya#read#actions()'/goda_himalaya#draft#actions()' own job, same as
 " the account picker never asking this file which accounts to show.
 function! s:open_envelope_action_menu() abort
@@ -272,6 +274,10 @@ endfunction
 
 function! s:open_bundle_action_menu() abort
   call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#bundle#actions(), anchor)})
+endfunction
+
+function! s:open_thread_action_menu() abort
+  call s:open_himalaya_popup('action', {anchor -> goda_himalaya#action#render(goda_himalaya#thread#actions(), anchor)})
 endfunction
 
 function! s:open_compose_action_menu() abort
@@ -318,6 +324,10 @@ function! s:init_envelope() abort
   nnoremap <buffer> gR    <Cmd>call goda_himalaya#envelope#fetch_new_mail()<CR>
   nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#envelope#refresh_all()<CR>
   nnoremap <buffer> gS   <Cmd>call goda_himalaya#envelope#open_finder()<CR>
+  " gh: the conversation the message under the cursor belongs to, as a
+  " reply tree (goda-himalaya-thread, s:init_thread() below). The same
+  " function from a bundle and from a read buffer.
+  nnoremap <buffer> gh   <Cmd>call goda_himalaya#thread#open_current()<CR>
   nnoremap <buffer> g/   <Cmd>call <SID>search_envelope()<CR>
   nnoremap <buffer> gs   <Cmd>call <SID>open_account_picker()<CR>
   nnoremap <buffer> ]u   <Cmd>call goda_himalaya#envelope#jump_unread(1)<CR>
@@ -356,6 +366,7 @@ function! s:init_bundle() abort
   nnoremap <buffer> gR    <Cmd>call goda_himalaya#bundle#fetch_new_mail()<CR>
   nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#bundle#refresh_all()<CR>
   nnoremap <buffer> gS   <Cmd>call goda_himalaya#bundle#open_finder()<CR>
+  nnoremap <buffer> gh   <Cmd>call goda_himalaya#thread#open_current()<CR>
   nnoremap <buffer> gs   <Cmd>call <SID>open_account_picker()<CR>
   nnoremap <buffer> ]u   <Cmd>call goda_himalaya#bundle#jump_unread(1)<CR>
   nnoremap <buffer> [u   <Cmd>call goda_himalaya#bundle#jump_unread(-1)<CR>
@@ -370,6 +381,38 @@ function! s:init_bundle() abort
   xnoremap <buffer> ga   :<C-u>call goda_himalaya#bundle#stage_visual_range()<Bar>call <SID>open_bundle_action_menu()<CR>
 endfunction
 
+" A thread: the rows are acted on with a bundle's keys, under
+" goda_himalaya#thread#'s names. No gR/gS/gc: a thread is gathered whole
+" when opened (<C-l> gathers it again), is not searched, and replying is
+" gr. q goes back to the list (or message) it was opened from.
+function! s:init_thread() abort
+  nnoremap <buffer> <CR> <Cmd>call goda_himalaya#thread#open_current_row()<CR>
+  nnoremap <buffer> q    <Cmd>call goda_himalaya#thread#close()<CR>
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#thread#reply_current()<CR>
+  nnoremap <buffer> gf   <Cmd>call goda_himalaya#thread#forward_current()<CR>
+  " See s:init_envelope()'s own >>/<< comment for why the visual-mode
+  " pair uses :<C-u>...<CR> rather than <Cmd>.
+  nnoremap <buffer> >>   <Cmd>call goda_himalaya#thread#stage_current()<CR>
+  nnoremap <buffer> <<   <Cmd>call goda_himalaya#thread#unstage_current()<CR>
+  xnoremap <buffer> >>   :<C-u>call goda_himalaya#thread#stage_visual_range()<CR>
+  xnoremap <buffer> <<   :<C-u>call goda_himalaya#thread#unstage_visual_range()<CR>
+  nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#thread#refresh()<CR>
+  " gp: up to the message the one under the cursor replies to.
+  nnoremap <buffer> gp   <Cmd>call goda_himalaya#thread#jump_parent()<CR>
+  nnoremap <buffer> gs   <Cmd>call <SID>open_account_picker()<CR>
+  nnoremap <buffer> ]u   <Cmd>call goda_himalaya#thread#jump_unread(1)<CR>
+  nnoremap <buffer> [u   <Cmd>call goda_himalaya#thread#jump_unread(-1)<CR>
+  nnoremap <buffer> ]r   <Cmd>call goda_himalaya#thread#jump_read(1)<CR>
+  nnoremap <buffer> [r   <Cmd>call goda_himalaya#thread#jump_read(-1)<CR>
+  " See s:init_envelope()'s own "p"/<C-d>/<C-u> comment.
+  nnoremap <buffer> p    <Cmd>call goda_himalaya#preview#toggle()<CR>
+  nnoremap <buffer> <C-d> <Cmd>call <SID>scroll_or_preview(1)<CR>
+  nnoremap <buffer> <C-u> <Cmd>call <SID>scroll_or_preview(-1)<CR>
+  nnoremap <buffer> ga   <Cmd>call <SID>open_thread_action_menu()<CR>
+  " See s:init_envelope()'s own ga comment.
+  xnoremap <buffer> ga   :<C-u>call goda_himalaya#thread#stage_visual_range()<Bar>call <SID>open_thread_action_menu()<CR>
+endfunction
+
 function! s:init_read() abort
   " goda_himalaya#read#close(), not a bare :bwipeout: it also restores the
   " cursor in the list view this was opened from, onto whichever
@@ -378,6 +421,8 @@ function! s:init_read() abort
   " be before reading started at all.
   nnoremap <buffer> q  <Cmd>call goda_himalaya#read#close()<CR>
   nnoremap <buffer> gb <Cmd>call goda_himalaya#read#open_in_browser()<CR>
+  " The conversation this message belongs to (see s:init_envelope()'s gh).
+  nnoremap <buffer> gh <Cmd>call goda_himalaya#thread#open_current()<CR>
   nnoremap <buffer> gr <Cmd>call goda_himalaya#read#reply()<CR>
   nnoremap <buffer> gf <Cmd>call goda_himalaya#read#forward()<CR>
   " Explicit set/clear, like the list views' own "Mark unseen" (which
@@ -432,6 +477,7 @@ augroup himalaya-keymaps
         \   <Cmd>call goda_himalaya#account_picker#toggle_expand()<CR>
   autocmd FileType goda-himalaya-envelope call s:init_envelope()
   autocmd FileType goda-himalaya-bundle call s:init_bundle()
+  autocmd FileType goda-himalaya-thread call s:init_thread()
   autocmd FileType goda-himalaya-read call s:init_read()
   autocmd FileType goda-himalaya-compose call s:init_compose()
   autocmd FileType goda-himalaya-search call s:init_search()
