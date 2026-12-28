@@ -87,6 +87,5 @@ with pkgs; [
   lua-language-server
   copilot-language-server
 
-  # brewCasks ######################################
-  # I decided not to use brewCasks of brew-nix. I use brewCasks in nix-darwin instead.
+  # GUI apps are homebrew casks (./brewCasks.nix), installed through nix-darwin.
 ]

@@ -3,8 +3,8 @@
 # A verbatim copy of pkgs/by-name/hi/himalaya/package.nix from the upstream
 # nixpkgs PR https://github.com/NixOS/nixpkgs/pull/593854 (head 66f3428),
 # opened by himalaya's own author. Once that PR is merged and the flake's
-# nixpkgs is updated past it, delete this directory and the overlay entry
-# in hosts/debby/default.nix.
+# nixpkgs is updated past it, delete this directory and its entry in
+# ../default.nix.
 {
   aws-lc,
   buildFeatures ? [ ],

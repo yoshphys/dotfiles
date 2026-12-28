@@ -11,10 +11,10 @@ let
     "zoxide" # directory jump
   ];
 in {
-  programs = lib.genAttrs withNushell (_: {                                                                                                      
+  programs = lib.genAttrs withNushell (_: {
     enable = true;
-    enableNushellIntegration = true;                                                                                                             
-  }) // {       
+    enableNushellIntegration = true;
+  }) // {
     nushell = {
       enable = true;
       configFile.source = ../../../nushell/config.nu;
@@ -32,4 +32,3 @@ in {
     };
   };
 }
-

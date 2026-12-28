@@ -1,4 +1,7 @@
-{ ... } @ inputs: {
+# System-level settings shared by every Mac. `inputs` (the flake inputs) and
+# `username` come from the host's specialArgs; what is specific to one machine
+# (platform, overlays, the homebrew lists, home-manager) lives in hosts/<name>.
+{ inputs, username, pkgs, ... }: {
   nix = {
     enable = true;
     gc = {
@@ -6,10 +9,10 @@
       options = "--delete-older-than 7d";
     };
     optimise.automatic = true;
-    package = inputs.nix-monitored.packages.${inputs.system}.default;
+    package = inputs.nix-monitored.packages.${pkgs.stdenv.hostPlatform.system}.default;
     settings = {
       experimental-features = "nix-command flakes";
-      trusted-users = [ "root" "${inputs.username}" ];
+      trusted-users = [ "root" username ];
       substituters = [
         "https://cache.nixos.org"
         "https://nix-community.cachix.org"
@@ -21,15 +24,12 @@
     };
   };
 
-  nixpkgs.hostPlatform = inputs.system;
-
   # Lightweight aarch64-linux builder VM (native, no emulation, on Apple
   # Silicon) - needed to build aarch64-linux derivations locally, e.g. the
   # Raspberry Pi 5 NixOS SD image.
   nix.linux-builder.enable = true;
-  users.users.${inputs.username} = {
-    home = "/Users/${inputs.username}";
-  };
+
+  users.users.${username}.home = "/Users/${username}";
 
   # Rex adds its CLI to the PATH of the terminals it opens, but nix-darwin
   # rebuilds PATH from a fixed list on every shell start and drops it, so each
@@ -50,9 +50,7 @@
       # nix-darwin passes --force-cleanup to `brew bundle` itself for this.
       cleanup = "uninstall";
     };
-    casks = inputs.brewCasks;
-    taps = inputs.brewTaps;
-    brews = inputs.brewFormulas;
+    # casks, taps and brews are per-host: see hosts/<name>/default.nix
   };
 
   system = {
@@ -61,10 +59,10 @@
     activationScripts.postActivation.text = ''
       # pbs caches the Services list, including their shortcuts. Activation runs
       # as root, but the Services status lives in the user's own preferences.
-      sudo -u ${inputs.username} /System/Library/CoreServices/pbs -flush || true
+      sudo -u ${username} /System/Library/CoreServices/pbs -flush || true
     '';
 
-    primaryUser = inputs.username;
+    primaryUser = username;
 
     defaults = {
       SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;

@@ -11,14 +11,6 @@
       url = "github:LnL7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # brew-nix = {
-    #   url = "github:BatteredBunny/brew-nix";
-    #   inputs.brew-api.follows = "brew-api";
-    # };
-    # brew-api = {
-    #   url = "github:BatteredBunny/brew-api";
-    #   flake = false;
-    # };
     nix-monitored.url = "github:ners/nix-monitored";
     # Community NixOS Raspberry Pi 5 support (einstein host). Kept on its own
     # pinned nixpkgs internally rather than `follows`-ing the top-level
@@ -31,10 +23,6 @@
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # hf-nix = {
-    #   url = "github:huggingface/hf-nix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
   };
 
   # Use the community binary cache for einstein (nixos-raspberrypi), so the
@@ -47,13 +35,13 @@
     ];
   };
 
-  outputs = {
-    flake-parts,
-    ...
-  } @ inputs:
+  outputs = inputs @ { flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [ "x86_64-linux" "aarch64-darwin" ];
+      # Only the systems `perSystem` has something to offer for; the hosts
+      # below each declare their own platform.
+      systems = [ "aarch64-darwin" ];
       flake = {
+        overlays.default = import ./config/nix/pkgs;
         darwinConfigurations = {
           debby = import ./config/nix/hosts/debby { inherit inputs; };
         };
@@ -61,6 +49,17 @@
           einstein = import ./config/nix/hosts/einstein { inherit inputs; };
         };
       };
-      perSystem = { ... }: { };
+      # The custom packages, exactly as debby gets them: `nix build .#himalaya`.
+      perSystem = { system, ... }:
+        let
+          pkgs = import inputs.nixpkgs {
+            inherit system;
+            overlays = import ./config/nix/overlays.nix { inherit inputs; };
+          };
+        in {
+          packages = {
+            inherit (pkgs) edit-in-app editprompt himalaya kakehashi;
+          };
+        };
     };
 }
