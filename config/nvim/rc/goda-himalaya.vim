@@ -300,7 +300,9 @@ endfunction
 function! s:init_envelope() abort
   nnoremap <buffer> <CR> <Cmd>call goda_himalaya#envelope#open_current()<CR>
   nnoremap <buffer> gc   <Cmd>call goda_himalaya#draft#compose(b:himalaya_account)<CR>
-  nnoremap <buffer> gr   <Cmd>call goda_himalaya#envelope#reply_current()<CR>
+  " gr replies to all; a reply to the sender alone is the action menu's
+  " "Reply".
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#envelope#reply_all_current()<CR>
   nnoremap <buffer> gf   <Cmd>call goda_himalaya#envelope#forward_current()<CR>
   nnoremap <buffer> >>   <Cmd>call goda_himalaya#envelope#stage_current()<CR>
   nnoremap <buffer> <<   <Cmd>call goda_himalaya#envelope#unstage_current()<CR>
@@ -319,7 +321,7 @@ function! s:init_envelope() abort
   " whatever arrived above the first row, leaving every loaded row alone.
   " <C-l> (Vim's own "redraw this" key) is the thorough half: re-fetch
   " everything loaded, which also picks up flags changed from another
-  " client. NOT gr, which is reply_current() above.
+  " client. NOT gr, which is reply_all_current() above.
   " See :help goda_himalaya#envelope#fetch_new_mail().
   nnoremap <buffer> gR    <Cmd>call goda_himalaya#envelope#fetch_new_mail()<CR>
   nnoremap <buffer> <C-l> <Cmd>call goda_himalaya#envelope#refresh_all()<CR>
@@ -351,7 +353,7 @@ endfunction
 function! s:init_bundle() abort
   nnoremap <buffer> <CR> <Cmd>call goda_himalaya#bundle#open_current()<CR>
   nnoremap <buffer> gc   <Cmd>call <SID>compose_from_bundle()<CR>
-  nnoremap <buffer> gr   <Cmd>call goda_himalaya#bundle#reply_current()<CR>
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#bundle#reply_all_current()<CR>
   nnoremap <buffer> gf   <Cmd>call goda_himalaya#bundle#forward_current()<CR>
   " See s:init_envelope()'s own >>/<< comment for why the visual-mode
   " pair uses :<C-u>...<CR> rather than <Cmd>.
@@ -384,13 +386,13 @@ endfunction
 " A thread: the rows are acted on with a bundle's keys, under
 " goda_himalaya#thread#'s names. No gR/gc/g/: a thread is gathered whole
 " when opened (<C-l> gathers it again), has no search form, and replying
-" is gr; gS narrows it with the finder. q goes back to the list (or
+" to all is gr; gS narrows it with the finder. q goes back to the list (or
 " message) it was opened from.
 function! s:init_thread() abort
   nnoremap <buffer> <CR> <Cmd>call goda_himalaya#thread#open_current_row()<CR>
   nnoremap <buffer> gS   <Cmd>call goda_himalaya#thread#open_finder()<CR>
   nnoremap <buffer> q    <Cmd>call goda_himalaya#thread#close()<CR>
-  nnoremap <buffer> gr   <Cmd>call goda_himalaya#thread#reply_current()<CR>
+  nnoremap <buffer> gr   <Cmd>call goda_himalaya#thread#reply_all_current()<CR>
   nnoremap <buffer> gf   <Cmd>call goda_himalaya#thread#forward_current()<CR>
   " See s:init_envelope()'s own >>/<< comment for why the visual-mode
   " pair uses :<C-u>...<CR> rather than <Cmd>.
@@ -425,7 +427,7 @@ function! s:init_read() abort
   nnoremap <buffer> gb <Cmd>call goda_himalaya#read#open_in_browser()<CR>
   " The conversation this message belongs to (see s:init_envelope()'s gh).
   nnoremap <buffer> gh <Cmd>call goda_himalaya#thread#open_current()<CR>
-  nnoremap <buffer> gr <Cmd>call goda_himalaya#read#reply()<CR>
+  nnoremap <buffer> gr <Cmd>call goda_himalaya#read#reply_all()<CR>
   nnoremap <buffer> gf <Cmd>call goda_himalaya#read#forward()<CR>
   " Explicit set/clear, like the list views' own "Mark unseen" (which
   " lives in the action menu only, with no direct key of its own) -- see
