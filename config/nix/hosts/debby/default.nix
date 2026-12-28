@@ -24,6 +24,8 @@ nix-darwin.lib.darwinSystem {
           kakehashi = prev.callPackage ../../pkgs/kakehashi { };
           editprompt = prev.callPackage ../../pkgs/editprompt { };
           edit-in-app = prev.callPackage ../../pkgs/edit-in-app { };
+          # 3.0.0 until nixpkgs ships it: see ../../pkgs/himalaya
+          himalaya = prev.callPackage ../../pkgs/himalaya { };
         })
       ];
     }
