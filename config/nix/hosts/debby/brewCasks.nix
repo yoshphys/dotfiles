@@ -34,6 +34,7 @@
   "slack"
   "stats"
   "terminal-browser" # terminal-based web browser
+  "tinycast"
   "xquartz"
   "zoom"
 ]
