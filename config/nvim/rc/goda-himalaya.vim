@@ -382,11 +382,13 @@ function! s:init_bundle() abort
 endfunction
 
 " A thread: the rows are acted on with a bundle's keys, under
-" goda_himalaya#thread#'s names. No gR/gS/gc: a thread is gathered whole
-" when opened (<C-l> gathers it again), is not searched, and replying is
-" gr. q goes back to the list (or message) it was opened from.
+" goda_himalaya#thread#'s names. No gR/gc/g/: a thread is gathered whole
+" when opened (<C-l> gathers it again), has no search form, and replying
+" is gr; gS narrows it with the finder. q goes back to the list (or
+" message) it was opened from.
 function! s:init_thread() abort
   nnoremap <buffer> <CR> <Cmd>call goda_himalaya#thread#open_current_row()<CR>
+  nnoremap <buffer> gS   <Cmd>call goda_himalaya#thread#open_finder()<CR>
   nnoremap <buffer> q    <Cmd>call goda_himalaya#thread#close()<CR>
   nnoremap <buffer> gr   <Cmd>call goda_himalaya#thread#reply_current()<CR>
   nnoremap <buffer> gf   <Cmd>call goda_himalaya#thread#forward_current()<CR>
