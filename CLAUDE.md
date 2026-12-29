@@ -5,9 +5,9 @@
 - `Makefile` — deploy commands: `make debby` (this Mac), `make einstein` (built here, pushed over SSH), `make update`
 
 ## config/nix/
-- `home-manager/base.nix` — base home-manager config
-- `home-manager/programs/` — per-program home-manager modules (nvim, nushell, rex, hammerspoon, edit-in-app, julia); each host picks the ones it imports
-- `nix-darwin/default.nix` — system-level nix-darwin module shared by every Mac; takes `inputs` and `username` from the host's `specialArgs`
+- `modules/home/base.nix` — base home-manager config
+- `modules/home/programs/` — per-program home-manager modules (nvim, nushell, rex, hammerspoon, edit-in-app, julia); each host picks the ones it imports
+- `modules/darwin/default.nix` — system-level nix-darwin module shared by every Mac; takes `inputs` and `username` from the host's `specialArgs`
 - `overlays.nix` — the nixpkgs overlay list (neovim nightly, fenix, `pkgs/`), shared by debby and the flake's `packages` output
 - `pkgs/default.nix` — overlay of the custom Nix packages, one directory each (edit-in-app, editprompt, himalaya, kakehashi); a new package needs an entry here, and one in `flake.nix`'s `packages` to be buildable on its own
 - `hosts/debby/` — this Mac (aarch64-darwin): `default.nix` (the `darwinSystem` call: platform, overlays, homebrew taps, home-manager imports), `packages.nix` (home-manager packages), `brewCasks.nix` (homebrew casks)
@@ -32,7 +32,7 @@
 - `rc/ft.vim` — plugin-independent per-filetype settings (merge.toml's file-level `hooks_file`, parsed into `[ftplugin]` entries)
 
 ## config/rex/
-- `init.lua` — Rex terminal config (deployed to `~/.config/rex` by `home-manager/programs/rex.nix`); loads the modules, then plain `rex.bind` lines
+- `init.lua` — Rex terminal config (deployed to `~/.config/rex` by `config/nix/modules/home/programs/rex.nix`); loads the modules, then plain `rex.bind` lines
 - `editprompt.lua` — `cmd+e`, the editprompt prompt editor
 
 ## config/hammerspoon/

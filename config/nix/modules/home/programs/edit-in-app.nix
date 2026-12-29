@@ -8,7 +8,7 @@
   # done linking, and flush the cache pbs keeps of the Services list.
   home.activation.editInAppServices = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p "$HOME/Library/Services"
-    for bundle in ${../../../services}/*.workflow; do
+    for bundle in ${../../../../services}/*.workflow; do
       target="$HOME/Library/Services/$(basename "$bundle")"
       run rm -rf "$target"
       run cp -RL "$bundle" "$target"

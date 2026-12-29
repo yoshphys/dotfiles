@@ -6,7 +6,7 @@ inputs.nix-darwin.lib.darwinSystem {
   specialArgs = { inherit inputs username; };
   modules = [
     inputs.home-manager.darwinModules.home-manager
-    ../../nix-darwin
+    ../../modules/darwin
     {
       nixpkgs = {
         hostPlatform = "aarch64-darwin";
@@ -27,13 +27,13 @@ inputs.nix-darwin.lib.darwinSystem {
         backupFileExtension = "bk.nix";
         users.${username} = { pkgs, ... }: {
           imports = [
-            ../../home-manager/base.nix
-            ../../home-manager/programs/nushell.nix
-            ../../home-manager/programs/nvim.nix
-            ../../home-manager/programs/rex.nix
-            ../../home-manager/programs/hammerspoon.nix
-            ../../home-manager/programs/edit-in-app.nix
-            ../../home-manager/programs/julia.nix
+            ../../modules/home/base.nix
+            ../../modules/home/programs/nushell.nix
+            ../../modules/home/programs/nvim.nix
+            ../../modules/home/programs/rex.nix
+            ../../modules/home/programs/hammerspoon.nix
+            ../../modules/home/programs/edit-in-app.nix
+            ../../modules/home/programs/julia.nix
           ];
 
           home.packages = import ./packages.nix { inherit pkgs; };
