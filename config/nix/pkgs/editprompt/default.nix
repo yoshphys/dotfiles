@@ -7,11 +7,11 @@
 }:
 let
   pname = "editprompt";
-  version = "2.0.0";
+  version = "2.1.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/${pname}/-/${pname}-${version}.tgz";
-    hash = "sha256-UpgKGDJy0bu7dM/mvPQQp9lX8VdNpDa9Vnl+6AAlsAY=";
+    hash = "sha256-HGzmOzoDYPboZbSRlxO2+tA4ecqcsMZBfK7Cz9uIsU0=";
   };
 
   sourceRoot = "package";
@@ -50,7 +50,7 @@ buildNpmPackage {
   npmDeps = fetchNpmDeps {
     inherit src sourceRoot postPatch;
     name = "${pname}-${version}-npm-deps";
-    hash = "sha256-sIdNgwp12Q9WmjGqCR3vG6LiC1H+9Padeqo1q5GGwsA=";
+    hash = "sha256-3k7W2S26wKuoYh8HUdDOcWz52RwxV0WxH+LYWekSqEs=";
     nativeBuildInputs = [ nodejs ];
   };
 
