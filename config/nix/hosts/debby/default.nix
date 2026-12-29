@@ -20,7 +20,10 @@ inputs.nix-darwin.lib.darwinSystem {
           "arto-app/tap"
           "kanaemi-app/tap"
         ];
-        casks = map (name: { inherit name; greedy = true; }) (import ./brewCasks.nix);
+        casks = map (name: {
+          inherit name;
+          greedy = true;
+        }) (import ./brewCasks.nix);
       };
 
       home-manager = {

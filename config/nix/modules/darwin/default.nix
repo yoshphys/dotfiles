@@ -1,7 +1,13 @@
 # System-level settings shared by every Mac. `inputs` (the flake inputs) and
 # `username` come from the host's specialArgs; what is specific to one machine
 # (platform, overlays, the homebrew lists, home-manager) lives in hosts/<name>.
-{ inputs, username, pkgs, ... }: {
+{
+  inputs,
+  username,
+  pkgs,
+  ...
+}:
+{
   nix = {
     enable = true;
     gc = {
@@ -12,7 +18,10 @@
     package = inputs.nix-monitored.packages.${pkgs.stdenv.hostPlatform.system}.default;
     settings = {
       experimental-features = "nix-command flakes";
-      trusted-users = [ "root" username ];
+      trusted-users = [
+        "root"
+        username
+      ];
       substituters = [
         "https://cache.nixos.org"
         "https://nix-community.cachix.org"

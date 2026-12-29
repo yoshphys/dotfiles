@@ -22,7 +22,8 @@
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
     flake-parts.url = "github:hercules-ci/flake-parts";
     neovim-overlay.url = "github:nix-community/neovim-nightly-overlay";
-    fenix = { # for rust
+    fenix = {
+      # for rust
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -38,7 +39,8 @@
     ];
   };
 
-  outputs = inputs @ { flake-parts, ... }:
+  outputs =
+    inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       # Only the systems `perSystem` has something to offer for; the hosts
       # below each declare their own platform.
@@ -53,15 +55,24 @@
         };
       };
       # The custom packages, exactly as debby gets them: `nix build .#himalaya`.
-      perSystem = { system, ... }:
+      perSystem =
+        { system, ... }:
         let
           pkgs = import inputs.nixpkgs {
             inherit system;
             overlays = import ./config/nix/overlays.nix { inherit inputs; };
           };
-        in {
+        in
+        {
+          # `nix fmt`
+          formatter = pkgs.nixfmt-tree;
           packages = {
-            inherit (pkgs) edit-in-app editprompt himalaya kakehashi;
+            inherit (pkgs)
+              edit-in-app
+              editprompt
+              himalaya
+              kakehashi
+              ;
           };
         };
     };

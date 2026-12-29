@@ -5,7 +5,10 @@
   time.timeZone = "Asia/Tokyo";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   # Lets `yosh` push pre-built (unsigned) closures from the Mac via
   # `nixos-rebuild switch --target-host`, without this the target's
   # nix-daemon refuses them ("lacks a signature by a trusted key").

@@ -1,5 +1,6 @@
 { pkgs, ... }:
-with pkgs; [
+with pkgs;
+[
   # terminal utility ###############################
   bat # richer cat
   eza # richer ls
@@ -37,11 +38,12 @@ with pkgs; [
   go
   uv # python package manager
   (pkgs.python3.withPackages (python-pkgs: [
-      python-pkgs.root # for enabling cern ROOT
-      python-pkgs.jupyter
+    python-pkgs.root # for enabling cern ROOT
+    python-pkgs.jupyter
   ]))
   nodejs_24
-  (pkgs.symlinkJoin { # to unlink `dx` command which conflicts with dioxus-cli
+  (pkgs.symlinkJoin {
+    # to unlink `dx` command which conflicts with dioxus-cli
     name = "deno-no-dx";
     paths = [ pkgs.deno ];
     postBuild = "rm $out/bin/dx";

@@ -10,7 +10,10 @@ let
   #
   # Each name is at once the ext4 label, the mount point under /mnt, the
   # system user/group owning it and the Samba share.
-  volumes = [ "tma" "tmb" ];
+  volumes = [
+    "tma"
+    "tmb"
+  ];
   forVolumes = lib.genAttrs volumes;
 in
 {
@@ -18,14 +21,20 @@ in
   # these as required for local-fs.target and drops the whole boot into
   # emergency mode whenever the label doesn't exist yet (e.g. before the
   # SSDs have been formatted) or a drive is unplugged/fails later.
-  fileSystems = lib.listToAttrs (map (volume: {
-    name = "/mnt/${volume}";
-    value = {
-      device = "/dev/disk/by-label/${volume}";
-      fsType = "ext4";
-      options = [ "noatime" "nofail" "x-systemd.device-timeout=10" ];
-    };
-  }) volumes);
+  fileSystems = lib.listToAttrs (
+    map (volume: {
+      name = "/mnt/${volume}";
+      value = {
+        device = "/dev/disk/by-label/${volume}";
+        fsType = "ext4";
+        options = [
+          "noatime"
+          "nofail"
+          "x-systemd.device-timeout=10"
+        ];
+      };
+    }) volumes
+  );
 
   users.groups = forVolumes (_: { });
   # Samba passwords are set manually after deploy with `smbpasswd -a <volume>`,
@@ -50,7 +59,8 @@ in
         "hosts allow" = "192.168.11.0/24 127.0.0.1";
         "hosts deny" = "0.0.0.0/0";
       };
-    } // forVolumes (volume: {
+    }
+    // forVolumes (volume: {
       path = "/mnt/${volume}";
       "valid users" = volume;
       "force user" = volume;
@@ -93,8 +103,8 @@ in
           <type>_adisk._tcp</type>
           <port>9</port>
           <txt-record>sys=waMa=0,adVF=0x100</txt-record>
-          ${lib.concatImapStringsSep "\n    " (i: volume:
-            "<txt-record>dk${toString (i - 1)}=adVN=${volume},adVF=0x82</txt-record>"
+          ${lib.concatImapStringsSep "\n    " (
+            i: volume: "<txt-record>dk${toString (i - 1)}=adVN=${volume},adVF=0x82</txt-record>"
           ) volumes}
         </service>
       </service-group>
