@@ -11,7 +11,10 @@
       url = "github:LnL7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-monitored.url = "github:ners/nix-monitored";
+    nix-monitored = {
+      url = "github:ners/nix-monitored";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Community NixOS Raspberry Pi 5 support (einstein host). Kept on its own
     # pinned nixpkgs internally rather than `follows`-ing the top-level
     # `nixpkgs` input, since it needs specific kernel/firmware versions for
