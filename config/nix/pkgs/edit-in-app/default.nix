@@ -1,9 +1,21 @@
-{ lib, stdenvNoCC, neovim }:
+{
+  lib,
+  stdenvNoCC,
+  neovim,
+}:
 stdenvNoCC.mkDerivation {
   pname = "edit-in-app";
   version = "0.1.0";
 
-  src = ./.;
+  # Only the scripts: with the whole directory, every edit to this file would
+  # rebuild the package (and everything that depends on it).
+  src = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [
+      ./edit-in-app
+      ./edit-in-app-edit
+    ];
+  };
   dontConfigure = true;
   dontBuild = true;
 
