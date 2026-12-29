@@ -56,12 +56,6 @@
   system = {
     stateVersion = 7;
 
-    activationScripts.postActivation.text = ''
-      # pbs caches the Services list, including their shortcuts. Activation runs
-      # as root, but the Services status lives in the user's own preferences.
-      sudo -u ${username} /System/Library/CoreServices/pbs -flush || true
-    '';
-
     primaryUser = username;
 
     defaults = {
@@ -79,16 +73,6 @@
         autohide = true;
         show-recents = false;
         launchanim = false;
-      };
-      # Keyboard shortcut for the edit-in-app service. @ = cmd, ~ = opt,
-      # ^ = ctrl, $ = shift. The key is the service's own identifier, as the
-      # Services system spells it.
-      CustomUserPreferences.pbs.NSServicesStatus = {
-        "(null) - Write in nvim - runWorkflowAsService" = {
-          enabled_context_menu = 1;
-          enabled_services_menu = 1;
-          key_equivalent = "@~^n";
-        };
       };
     };
   };

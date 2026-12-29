@@ -7,6 +7,7 @@ inputs.nix-darwin.lib.darwinSystem {
   modules = [
     inputs.home-manager.darwinModules.home-manager
     ../../modules/darwin
+    ../../modules/darwin/edit-in-app.nix
     {
       nixpkgs = {
         hostPlatform = "aarch64-darwin";
@@ -32,7 +33,6 @@ inputs.nix-darwin.lib.darwinSystem {
             ../../modules/home/programs/nvim.nix
             ../../modules/home/programs/rex.nix
             ../../modules/home/programs/hammerspoon.nix
-            ../../modules/home/programs/edit-in-app.nix
             ../../modules/home/programs/julia.nix
           ];
 

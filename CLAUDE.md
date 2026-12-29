@@ -6,8 +6,9 @@
 
 ## config/nix/
 - `modules/home/base.nix` — base home-manager config
-- `modules/home/programs/` — per-program home-manager modules (nvim, nushell, rex, hammerspoon, edit-in-app, julia); each host picks the ones it imports
+- `modules/home/programs/` — per-program home-manager modules (nvim, nushell, rex, hammerspoon, julia); each host picks the ones it imports
 - `modules/darwin/default.nix` — system-level nix-darwin module shared by every Mac; takes `inputs` and `username` from the host's `specialArgs`
+- `modules/darwin/edit-in-app.nix` — everything edit-in-app needs in one module (the package, the Service bundles copied into `~/Library/Services` through home-manager, the Service's keyboard shortcut and the `pbs -flush`); a host enables it by importing it
 - `overlays.nix` — the nixpkgs overlay list (neovim nightly, fenix, `pkgs/`), shared by debby and the flake's `packages` output
 - `pkgs/default.nix` — overlay of the custom Nix packages, one directory each (edit-in-app, editprompt, himalaya, kakehashi); a new package needs an entry here, and one in `flake.nix`'s `packages` to be buildable on its own
 - `hosts/debby/` — this Mac (aarch64-darwin): `default.nix` (the `darwinSystem` call: platform, overlays, homebrew taps, home-manager imports), `packages.nix` (home-manager packages), `brewCasks.nix` (homebrew casks)
