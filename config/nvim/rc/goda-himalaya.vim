@@ -177,7 +177,6 @@ call goda_himalaya#config(#{
       \ ],
       \ preview_mark_seen: v:true,
       \ auto_fetch_interval: 15 * 60,
-      \ reuse_connections: v:true,
       \ })
 
 
