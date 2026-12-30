@@ -88,8 +88,7 @@ hook_add = '''
   " Insert a vim-vsnip snippet for the current filetype without typing its
   " prefix. ddu.vim's own ";t" (vim-sonictemplate, a different, whole-
   " file-template concept) had no lese equivalent and was dropped along
-  " with ddu.vim itself; template/{filetype}/{snip,base}-* stay on disk,
-  " their content already ported to snippets/vsnip/*.json.
+  " with ddu.vim itself; its templates were ported to snippets/vsnip/*.json.
   " The bufnr is passed explicitly as an arg, the same convention
   " builtin.source.line uses, rather than relying on collect() reading "%"
   " itself.
