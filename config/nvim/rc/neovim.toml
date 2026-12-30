@@ -159,7 +159,7 @@ lua_source = """
     augend.date.alias["%Y年%-m月%-d日(%ja)"],
     augend.constant.alias.en_weekday,
     augend.constant.alias.en_weekday_full,
-    augend.constant.alias.ja,
+    augend.constant.alias.ja_weekday,
     augend.constant.alias.ja_weekday_full,
     augend.constant.new({
       elements = { "０", "１", "２", "３", "４", "５", "６", "７", "８", "９" },
