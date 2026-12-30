@@ -84,7 +84,7 @@ with pkgs;
   tinymist
   ruff
   gopls # LSP for golang
-  taplo # for TOML
+  tombi # for TOML
   lua-language-server
   copilot-language-server
 
