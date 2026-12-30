@@ -20,7 +20,7 @@
 - `rc/goda-pm.vim` — goda-pm.vim plugin manager bootstrap (vimscript: shared by vim/neovim)
 - `rc/goda-pm/main.go` — goda-pm.vim config (Go module): loads the TOML files below, sets up InlineVimrcs
 - `rc/goda-term/main.go` — goda-term.vim config (Go module, the successor of ddt.vim; registered in `rc/goda.toml`)
-- `rc/goda-cmp/main.go` — goda-cmp.vim config (Go module, the successor of ddc.vim; registered in `rc/goda.toml`). Sources/filters are compiled-in Go packages (goda-cmp-ext and others), not separate plugins; LSP completion uses the `nvimlsp` bridge source (the LSP clients Neovim already attached, not a separate server)
+- `rc/goda-cmp/main.go` — goda-cmp.vim config (Go module, the successor of ddc.vim; registered in `rc/goda.toml`). Sources/filters are compiled-in Go packages (goda-cmp-ext and others); the Go-only ones are still listed in `rc/goda.toml` as plugins, so that goda-pm puts them in `g:goda#workspace` and the binary is built from their updated sources instead of `rc/goda-cmp/go.mod`'s versions; LSP completion uses the `nvimlsp` bridge source (the LSP clients Neovim already attached, not a separate server)
 - `rc/merge.toml`, `rc/lazy.toml`, `rc/goda.toml`, `rc/neovim.toml` — plugin definitions, by load strategy
 - `rc/*.lua` (`lspconfig.lua`) / `rc/goda-term.vim` / `rc/goda-cmp.vim` / `rc/fern.vim` — per-plugin hook configs, referenced by `hooks_file` in the TOML files above
 - `rc/fern.vim` — lambdalisue/vim-fern config (file explorer, the successor of ddu.vim's filer use case); `[Space]f` opens it as a floating window anchored to the current window

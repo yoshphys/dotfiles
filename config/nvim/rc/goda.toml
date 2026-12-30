@@ -64,6 +64,22 @@ on_source = "goda-cmp.vim"
 repo = "delphinus/goda-cmp-ext-luasrc.vim"
 on_source = "goda-cmp.vim"
 
+# Go-only extensions of rc/goda-cmp/main.go: no Vim files. Installed as
+# plugins only so that goda-pm puts them in g:goda#workspace, and the
+# binary is built from them as updated, like the ones above; otherwise
+# their versions are those of rc/goda-cmp/go.mod, which nothing updates.
+[[plugins]]
+repo = "Shougo/goda-cmp-ext"
+on_source = "goda-cmp.vim"
+
+[[plugins]]
+repo = "delphinus/goda-cmp-ext-fuzzy.vim"
+on_source = "goda-cmp.vim"
+
+[[plugins]]
+repo = "yoshphys/goda-cmp-ext-vsnip"
+on_source = "goda-cmp.vim"
+
 [[plugins]] # himalaya CLI frontend, author's own (local.Load picks up
 # ~/ghq/github.com/yoshphys/goda-himalaya.vim, never fetched from GitHub).
 # Unlike goda-term/goda-cmp, main.go lives in the plugin repo itself, so
