@@ -132,6 +132,57 @@ lua_source = """
 """
 
 ##################################################
+# inc/decrement ##################################
+##################################################
+
+[[plugins]] # the successor of monaqa/dps-dial.vim (denops, removed)
+repo = "monaqa/dial.nvim"
+on_map = "<Plug>(dial-"
+hook_add = """
+  nmap <C-a> <Plug>(dial-increment)
+  xmap <C-a> <Plug>(dial-increment)
+  nmap <C-x> <Plug>(dial-decrement)
+  xmap <C-x> <Plug>(dial-decrement)
+  xmap g<C-a> <Plug>(dial-g-increment)
+  xmap g<C-x> <Plug>(dial-g-decrement)
+"""
+lua_source = """
+  local augend = require("dial.augend")
+  local default = {
+    augend.integer.alias.decimal,
+    augend.integer.alias.hex,
+    augend.integer.alias.octal,
+    augend.integer.alias.binary,
+    augend.date.alias["%Y/%m/%d"],
+    augend.date.alias["%Y-%m-%d"],
+    augend.date.alias["%Y年%-m月%-d日"],
+    augend.date.alias["%Y年%-m月%-d日(%ja)"],
+    augend.constant.alias.en_weekday,
+    augend.constant.alias.en_weekday_full,
+    augend.constant.alias.ja,
+    augend.constant.alias.ja_weekday_full,
+    augend.constant.new({
+      elements = { "０", "１", "２", "３", "４", "５", "６", "７", "８", "９" },
+      word = false,
+    }),
+    augend.constant.new({
+      elements = { "〇", "一", "二", "三", "四", "五", "六", "七", "八", "九" },
+      word = false,
+    }),
+    augend.constant.alias.bool,
+    augend.constant.alias.Bool,
+  }
+  local config = require("dial.config")
+  config.augends:register_group({ default = default })
+  -- on_filetype replaces the default group there, so extend it.
+  config.augends:on_filetype({
+    markdown = vim.list_extend(vim.list_slice(default), {
+      augend.constant.new({ elements = { "[ ]", "[x]" }, word = false }),
+    }),
+  })
+"""
+
+##################################################
 # window #########################################
 ##################################################
 
